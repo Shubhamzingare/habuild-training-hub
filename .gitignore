@@ -1,0 +1,8 @@
+.vercel
+.env*.local
+.env
+node_modules/
+make_ppt.py
+__pycache__/
+*.pyc
+.DS_Store

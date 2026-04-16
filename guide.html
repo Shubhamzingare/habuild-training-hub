@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Habuild Training Hub — How It Works</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:#0f172a;color:#111827;min-height:100vh;}
+
+/* NAV */
+.top-nav{background:#111827;padding:14px 32px;display:flex;align-items:center;justify-content:space-between;}
+.top-nav .brand{color:white;font-size:16px;font-weight:800;}
+.top-nav .brand span{color:#818cf8;}
+.top-nav a{color:#9CA3AF;font-size:13px;text-decoration:none;}
+.top-nav a:hover{color:white;}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,#1e1b4b 0%,#312e81 50%,#1e40af 100%);padding:64px 32px;text-align:center;}
+.hero h1{font-size:40px;font-weight:900;color:white;letter-spacing:-1px;margin-bottom:12px;}
+.hero h1 span{color:#a5b4fc;}
+.hero p{font-size:16px;color:#c7d2fe;max-width:560px;margin:0 auto;line-height:1.7;}
+.hero-badges{display:flex;gap:12px;justify-content:center;margin-top:24px;flex-wrap:wrap;}
+.hero-badge{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:white;padding:6px 16px;border-radius:20px;font-size:13px;font-weight:600;}
+
+/* SECTION */
+.section{padding:56px 32px;max-width:1000px;margin:0 auto;}
+.section-title{font-size:11px;font-weight:800;color:#6366F1;text-transform:uppercase;letter-spacing:2px;margin-bottom:8px;}
+.section-heading{font-size:28px;font-weight:900;color:white;margin-bottom:8px;}
+.section-sub{font-size:15px;color:#94A3B8;margin-bottom:36px;line-height:1.6;}
+
+/* FLOW STEPS */
+.flow{display:flex;gap:0;flex-wrap:wrap;margin-bottom:40px;}
+.flow-step{flex:1;min-width:180px;position:relative;}
+.flow-step:not(:last-child)::after{content:'→';position:absolute;right:-12px;top:28px;font-size:20px;color:#4f46e5;font-weight:900;z-index:1;}
+.flow-box{background:white;border-radius:14px;padding:24px 20px;text-align:center;height:100%;margin:0 8px;}
+.flow-num{width:40px;height:40px;background:#6366F1;color:white;border-radius:10px;font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;}
+.flow-icon{font-size:28px;margin-bottom:8px;}
+.flow-title{font-size:14px;font-weight:800;color:#111827;margin-bottom:6px;}
+.flow-desc{font-size:12px;color:#6B7280;line-height:1.5;}
+.flow-auto{background:#ECFDF5;border:2px solid #10B981;position:relative;}
+.flow-auto::before{content:'AUTO';position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:#10B981;color:white;font-size:10px;font-weight:800;padding:2px 8px;border-radius:10px;letter-spacing:1px;}
+
+/* WHO SEES WHAT */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:40px;}
+.col-card{background:white;border-radius:16px;padding:28px;overflow:hidden;}
+.col-card-hdr{display:flex;align-items:center;gap:12px;margin-bottom:20px;padding-bottom:16px;border-bottom:2px solid #F1F5F9;}
+.col-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;}
+.col-icon.blue{background:#EEF2FF;}
+.col-icon.green{background:#ECFDF5;}
+.col-title{font-size:16px;font-weight:800;color:#111827;}
+.col-sub{font-size:12px;color:#6B7280;}
+.feature-list{list-style:none;}
+.feature-list li{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid #F8FAFC;font-size:13px;color:#374151;line-height:1.5;}
+.feature-list li:last-child{border-bottom:none;}
+.feature-list li .dot{min-width:8px;height:8px;border-radius:50%;margin-top:5px;}
+.dot-indigo{background:#6366F1;}
+.dot-green{background:#10B981;}
+.dot-orange{background:#F59E0B;}
+
+/* WATI SECTION */
+.wati-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-bottom:32px;}
+.wati-card{background:white;border-radius:12px;padding:18px;display:flex;align-items:flex-start;gap:12px;}
+.wati-icon{font-size:24px;min-width:32px;}
+.wati-name{font-size:13px;font-weight:700;color:#111827;margin-bottom:4px;}
+.wati-desc{font-size:11px;color:#6B7280;line-height:1.4;}
+
+/* HIGHLIGHT BOX */
+.highlight{background:linear-gradient(135deg,#1e1b4b,#1e3a8a);border-radius:16px;padding:32px;margin-bottom:32px;display:flex;align-items:flex-start;gap:20px;}
+.highlight-icon{font-size:36px;min-width:44px;}
+.highlight-title{font-size:18px;font-weight:800;color:white;margin-bottom:8px;}
+.highlight-text{font-size:14px;color:#c7d2fe;line-height:1.7;}
+.highlight-text strong{color:white;}
+
+/* ADMIN ACTIONS */
+.action-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-bottom:32px;}
+.action-card{background:white;border-radius:12px;padding:20px;}
+.action-icon{font-size:24px;margin-bottom:10px;}
+.action-title{font-size:13px;font-weight:800;color:#111827;margin-bottom:6px;}
+.action-desc{font-size:12px;color:#6B7280;line-height:1.5;}
+.action-tag{display:inline-block;margin-top:8px;font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;}
+.tag-auto{background:#ECFDF5;color:#065F46;}
+.tag-manual{background:#EEF2FF;color:#3730a3;}
+
+/* DIVIDER */
+.divider{border:none;border-top:1px solid rgba(255,255,255,.08);margin:0 32px;}
+
+/* FOOTER */
+.footer{text-align:center;padding:32px;color:#475569;font-size:12px;}
+
+@media(max-width:700px){
+  .two-col{grid-template-columns:1fr;}
+  .flow{flex-direction:column;}
+  .flow-step:not(:last-child)::after{content:'↓';right:auto;left:50%;top:auto;bottom:-16px;}
+  .hero h1{font-size:28px;}
+  .section{padding:40px 20px;}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<div class="top-nav">
+  <div class="brand">🏋️ Habuild <span>Training Hub</span></div>
+  <a href="/index.html">← Back to Dashboard</a>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <h1>How the <span>Training Hub</span> Works</h1>
+  <p>A complete internal training system for the Habuild support team — from product updates to weekly tests, all in one place.</p>
+  <div class="hero-badges">
+    <div class="hero-badge">📱 Team Dashboard</div>
+    <div class="hero-badge">📝 Weekly Tests</div>
+    <div class="hero-badge">🛡️ Admin Panel</div>
+    <div class="hero-badge">🤖 AI-Powered</div>
+    <div class="hero-badge">📋 History Log</div>
+  </div>
+</div>
+
+<!-- SECTION 1: FLOW -->
+<div style="background:#0f172a;padding:56px 32px;">
+<div style="max-width:1000px;margin:0 auto;">
+  <div class="section-title">How it works</div>
+  <div class="section-heading" style="color:white;">End-to-End Content Flow</div>
+  <div class="section-sub">From uploading a PPT to the team taking a test — here's what happens at each step.</div>
+
+  <div class="flow">
+    <div class="flow-step">
+      <div class="flow-box">
+        <div class="flow-num">1</div>
+        <div class="flow-icon">📁</div>
+        <div class="flow-title">Admin Uploads Content</div>
+        <div class="flow-desc">Admin adds a pod PPT link or WATI training doc in the Admin Panel</div>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-box flow-auto">
+        <div class="flow-num" style="background:#10B981;">2</div>
+        <div class="flow-icon">🤖</div>
+        <div class="flow-title">Test Auto-Generated</div>
+        <div class="flow-desc">AI instantly reads the content and creates 10 MCQ questions as a draft</div>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-box">
+        <div class="flow-num">3</div>
+        <div class="flow-icon">✏️</div>
+        <div class="flow-title">Admin Reviews & Edits</div>
+        <div class="flow-desc">Admin can edit, add, or remove questions in the Test Library before activating</div>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-box">
+        <div class="flow-num">4</div>
+        <div class="flow-icon">▶️</div>
+        <div class="flow-title">Admin Activates Test</div>
+        <div class="flow-desc">Admin clicks "Set Active" — team can now see and take the test</div>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-box">
+        <div class="flow-num">5</div>
+        <div class="flow-icon">📊</div>
+        <div class="flow-title">Results & Performance</div>
+        <div class="flow-desc">Admin sees scores, pass/fail, and full performance breakdown per member</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="highlight">
+    <div class="highlight-icon">⚡</div>
+    <div>
+      <div class="highlight-title">Works for Both Pod Updates AND WATI Training</div>
+      <div class="highlight-text">
+        The moment admin uploads <strong>any content</strong> — whether it's a pod deployment PPT or a WATI training document — the AI <strong>automatically generates a test paper</strong> in the background. No manual steps needed. Admin just reviews and activates.
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<hr class="divider">
+
+<!-- SECTION 2: WHO SEES WHAT -->
+<div class="section">
+  <div class="section-title">Access</div>
+  <div class="section-heading" style="color:white;">Who Sees What</div>
+  <div class="section-sub">The team and admin have completely separate experiences.</div>
+
+  <div class="two-col">
+    <!-- Team -->
+    <div class="col-card">
+      <div class="col-card-hdr">
+        <div class="col-icon blue">👥</div>
+        <div>
+          <div class="col-title">Support Team</div>
+          <div class="col-sub">Accessed via team dashboard link</div>
+        </div>
+      </div>
+      <ul class="feature-list">
+        <li><div class="dot dot-indigo"></div>Read pod updates for each sprint cycle (Sprint 1–7)</li>
+        <li><div class="dot dot-indigo"></div>Browse WATI training material by topic</li>
+        <li><div class="dot dot-indigo"></div>View embedded slides and documents</li>
+        <li><div class="dot dot-indigo"></div>Take the weekly test (only when admin activates it)</li>
+        <li><div class="dot dot-indigo"></div>See their own score and pass/fail result instantly</li>
+        <li><div class="dot dot-orange"></div>Sees "No test available" when admin has not activated one</li>
+        <li><div class="dot dot-orange"></div>Cannot access admin panel — no link visible anywhere</li>
+      </ul>
+    </div>
+
+    <!-- Admin -->
+    <div class="col-card">
+      <div class="col-card-hdr">
+        <div class="col-icon green">🛡️</div>
+        <div>
+          <div class="col-title">Admin</div>
+          <div class="col-sub">Separate panel — login with name + mobile + password</div>
+        </div>
+      </div>
+      <ul class="feature-list">
+        <li><div class="dot dot-green"></div>Upload pod PPT/slide links for any sprint</li>
+        <li><div class="dot dot-green"></div>Upload WATI training documents by topic</li>
+        <li><div class="dot dot-green"></div>View AI-generated test papers (auto-created on upload)</li>
+        <li><div class="dot dot-green"></div>Edit, add or remove questions before activating</li>
+        <li><div class="dot dot-green"></div>Activate one test at a time for the team</li>
+        <li><div class="dot dot-green"></div>Disable test anytime — team sees "no test" instantly</li>
+        <li><div class="dot dot-green"></div>View full performance data, scores, pass/fail per member</li>
+        <li><div class="dot dot-green"></div>History log — see who did what and when</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- SECTION 3: CONTENT TYPES -->
+<div style="background:#0f172a;padding:56px 32px;">
+<div style="max-width:1000px;margin:0 auto;">
+  <div class="section-title">Content</div>
+  <div class="section-heading" style="color:white;">What Content Can Be Added</div>
+  <div class="section-sub">Admin can add two types of content — both auto-generate tests.</div>
+
+  <div class="two-col">
+    <div class="col-card">
+      <div class="col-card-hdr">
+        <div class="col-icon blue">📦</div>
+        <div>
+          <div class="col-title">Pod Deployment Updates</div>
+          <div class="col-sub">Sprint-wise product updates per team pod</div>
+        </div>
+      </div>
+      <ul class="feature-list">
+        <li><div class="dot dot-indigo"></div>Mobile & TV Pod</li>
+        <li><div class="dot dot-indigo"></div>Experience Pod</li>
+        <li><div class="dot dot-indigo"></div>Beetu Pod</li>
+        <li><div class="dot dot-indigo"></div>CRM Pod</li>
+        <li><div class="dot dot-indigo"></div>Growth Pod</li>
+        <li><div class="dot dot-indigo"></div>Platform, Insights, Design, Dayzero</li>
+      </ul>
+      <div style="margin-top:16px;background:#EEF2FF;border-radius:8px;padding:12px;font-size:12px;color:#3730a3;line-height:1.5;">
+        📎 Paste any link — Google Drive PDF, Google Slides, Figma, or any public URL
+      </div>
+    </div>
+
+    <div class="col-card">
+      <div class="col-card-hdr">
+        <div class="col-icon green">📚</div>
+        <div>
+          <div class="col-title">WATI Training Topics</div>
+          <div class="col-sub">SOPs and playbooks for support workflows</div>
+        </div>
+      </div>
+      <ul class="feature-list">
+        <li><div class="dot dot-green"></div>WATI Flow Basics</li>
+        <li><div class="dot dot-green"></div>Ticket Handling SOP</li>
+        <li><div class="dot dot-green"></div>Member Query Playbook</li>
+        <li><div class="dot dot-green"></div>Payment Support Guide</li>
+        <li><div class="dot dot-green"></div>Escalation Protocol</li>
+        <li><div class="dot dot-green"></div>Weekly Update Briefing</li>
+        <li><div class="dot dot-green"></div>Onboarding Checklist</li>
+        <li><div class="dot dot-green"></div>Quality Control Standards</li>
+      </ul>
+      <div style="margin-top:16px;background:#ECFDF5;border-radius:8px;padding:12px;font-size:12px;color:#065F46;line-height:1.5;">
+        🤖 Even without a document, AI uses built-in WATI knowledge to generate questions
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<hr class="divider">
+
+<!-- SECTION 4: ADMIN ACTIONS -->
+<div class="section">
+  <div class="section-title">Admin Panel</div>
+  <div class="section-heading" style="color:white;">What Admin Can Do</div>
+  <div class="section-sub">Everything is controlled from the admin panel — team has zero access to it.</div>
+
+  <div class="action-grid">
+    <div class="action-card">
+      <div class="action-icon">📁</div>
+      <div class="action-title">Upload Content</div>
+      <div class="action-desc">Paste any PPT or doc link for any pod or WATI topic. Works with Google Drive, Slides, Figma, or any URL.</div>
+      <div class="action-tag tag-manual">Manual</div>
+    </div>
+    <div class="action-card">
+      <div class="action-icon">🤖</div>
+      <div class="action-title">Auto-Generate Test</div>
+      <div class="action-desc">The moment content is uploaded, AI reads it and creates a 10-question MCQ test paper automatically.</div>
+      <div class="action-tag tag-auto">Automatic</div>
+    </div>
+    <div class="action-card">
+      <div class="action-icon">✏️</div>
+      <div class="action-title">Edit Questions</div>
+      <div class="action-desc">Review every AI-generated question. Edit text, change options, update correct answers before the team sees it.</div>
+      <div class="action-tag tag-manual">Manual</div>
+    </div>
+    <div class="action-card">
+      <div class="action-icon">▶️</div>
+      <div class="action-title">Activate / Disable Test</div>
+      <div class="action-desc">Only one test is active at a time. Team sees "No test available" until admin explicitly activates one.</div>
+      <div class="action-tag tag-manual">Manual</div>
+    </div>
+    <div class="action-card">
+      <div class="action-icon">📊</div>
+      <div class="action-title">View Performance</div>
+      <div class="action-desc">See every member's score, pass/fail status, and full test history. Filter by test. Download as CSV.</div>
+      <div class="action-tag tag-auto">Live Data</div>
+    </div>
+    <div class="action-card">
+      <div class="action-icon">📋</div>
+      <div class="action-title">History Log</div>
+      <div class="action-desc">Every admin action is logged — who uploaded content, activated tests, or made changes, with timestamp.</div>
+      <div class="action-tag tag-auto">Automatic</div>
+    </div>
+  </div>
+
+  <div class="highlight">
+    <div class="highlight-icon">🔐</div>
+    <div>
+      <div class="highlight-title">Admin Login</div>
+      <div class="highlight-text">
+        Admin panel is at a <strong>separate URL</strong> — no link visible to the team anywhere. Login requires <strong>Name + Mobile/Email + Password</strong>. Every login and action is recorded in the History log with the admin's identity and timestamp.
+      </div>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- SECTION 5: SPRINT CYCLES -->
+<div style="background:#0f172a;padding:56px 32px;">
+<div style="max-width:1000px;margin:0 auto;">
+  <div class="section-title">Sprint Cycles</div>
+  <div class="section-heading" style="color:white;">15-Day Sprint Structure</div>
+  <div class="section-sub">Content is organized by sprint. Team can browse any past sprint from the dropdown.</div>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:32px;">
+    <div style="background:white;border-radius:12px;padding:16px;border-left:4px solid #10B981;">
+      <div style="font-size:11px;font-weight:800;color:#10B981;text-transform:uppercase;letter-spacing:1px;">Current</div>
+      <div style="font-size:14px;font-weight:800;color:#111827;margin-top:4px;">Sprint 6</div>
+      <div style="font-size:12px;color:#6B7280;">Apr 1 – Apr 14, 2026</div>
+    </div>
+    <div style="background:white;border-radius:12px;padding:16px;border-left:4px solid #6366F1;">
+      <div style="font-size:11px;font-weight:800;color:#6366F1;text-transform:uppercase;letter-spacing:1px;">Upcoming</div>
+      <div style="font-size:14px;font-weight:800;color:#111827;margin-top:4px;">Sprint 7</div>
+      <div style="font-size:12px;color:#6B7280;">Apr 15 – Apr 28, 2026</div>
+    </div>
+    <div style="background:white;border-radius:12px;padding:16px;border-left:4px solid #E5E7EB;">
+      <div style="font-size:11px;font-weight:800;color:#9CA3AF;text-transform:uppercase;letter-spacing:1px;">Past</div>
+      <div style="font-size:14px;font-weight:800;color:#111827;margin-top:4px;">Sprint 1–5</div>
+      <div style="font-size:12px;color:#6B7280;">Jan 16 – Mar 31, 2026</div>
+    </div>
+  </div>
+
+  <div class="highlight">
+    <div class="highlight-icon">📅</div>
+    <div>
+      <div class="highlight-title">Sprint Dropdown on Dashboard</div>
+      <div class="highlight-text">
+        Team can switch between any sprint using the dropdown at the top of the dashboard. Admin assigns content to a specific sprint when uploading — so <strong>Sprint 6 content stays under Sprint 6</strong>, Sprint 7 under Sprint 7, and so on.
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  Habuild Internal Training Platform &nbsp;·&nbsp; Support Team Only &nbsp;·&nbsp; April 2026
+</div>
+
+</body>
+</html>

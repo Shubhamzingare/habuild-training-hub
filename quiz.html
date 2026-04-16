@@ -1,0 +1,1811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weekly Knowledge Test — Habuild Support Team</title>
+<script src="questions.js" onerror="window.QUESTIONS=undefined;"></script>
+<style>
+/* ===== RESET & BASE ===== */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: #F0F2F8;
+  color: #1A1A2E;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ===== HEADER ===== */
+.header {
+  background: linear-gradient(135deg, #1A1A2E, #16213E);
+  padding: 18px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.header-left h1 {
+  color: #fff;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.header-left h1 span { color: #6C8EFF; }
+
+.header-left p {
+  color: #8899CC;
+  font-size: 11px;
+  margin-top: 3px;
+}
+
+.header-right {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.badge {
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+.badge-live { background: #27AE60; color: white; }
+
+.reading-link {
+  padding: 7px 16px;
+  border-radius: 20px;
+  border: 2px solid rgba(108, 142, 255, 0.5);
+  color: #6C8EFF;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.reading-link:hover {
+  background: rgba(108, 142, 255, 0.15);
+  border-color: #6C8EFF;
+}
+
+/* ===== MAIN CONTENT WRAPPER ===== */
+.main {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 36px 16px 48px;
+}
+
+/* ===== CARD ===== */
+.card {
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 4px 24px rgba(26, 26, 46, 0.10);
+  width: 100%;
+  max-width: 680px;
+  overflow: hidden;
+}
+
+/* ===== SECTION MANAGEMENT ===== */
+.section { display: none; }
+.section.active { display: block; }
+
+/* ===== REGISTRATION SECTION ===== */
+.reg-header {
+  background: linear-gradient(135deg, #1A1A2E, #16213E);
+  padding: 32px 36px 28px;
+  text-align: center;
+}
+
+.reg-header .icon-ring {
+  width: 64px;
+  height: 64px;
+  background: rgba(108, 142, 255, 0.15);
+  border: 2px solid rgba(108, 142, 255, 0.4);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 14px;
+  font-size: 26px;
+}
+
+.reg-header h2 {
+  color: white;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.reg-header p {
+  color: #8899CC;
+  font-size: 13px;
+  margin-top: 6px;
+}
+
+/* Test name banner shown inside reg-header when test config exists */
+.test-name-banner {
+  display: none;
+  margin-top: 12px;
+  background: rgba(108, 142, 255, 0.18);
+  border: 1.5px solid rgba(108, 142, 255, 0.4);
+  border-radius: 10px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #BDD0FF;
+}
+.test-name-banner.visible { display: block; }
+
+.pass-pct-note {
+  margin-top: 6px;
+  font-size: 12px;
+  color: #8899CC;
+}
+
+/* Welcome back banner */
+.welcome-banner {
+  display: none;
+  margin: 0 36px 0;
+  padding: 12px 16px;
+  background: rgba(108, 142, 255, 0.08);
+  border: 1.5px solid rgba(108, 142, 255, 0.25);
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #3949AB;
+  margin-top: 20px;
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.welcome-banner.visible {
+  display: flex;
+}
+.welcome-banner .not-you {
+  font-size: 11px;
+  color: #888;
+  cursor: pointer;
+  white-space: nowrap;
+  background: none;
+  border: none;
+  font-family: inherit;
+  font-weight: 600;
+  transition: color 0.2s;
+}
+.welcome-banner .not-you:hover { color: #E74C3C; }
+
+.reg-body {
+  padding: 32px 36px 36px;
+}
+
+.form-row {
+  margin-bottom: 20px;
+}
+
+.form-row label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: #555;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  margin-bottom: 7px;
+}
+
+.form-row input,
+.form-row select {
+  width: 100%;
+  border: 2px solid #E0E4F0;
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-size: 14px;
+  font-family: inherit;
+  color: #1A1A2E;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  background: white;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.form-row select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236C8EFF' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  padding-right: 40px;
+  cursor: pointer;
+}
+
+.form-row input:focus,
+.form-row select:focus {
+  border-color: #6C8EFF;
+  box-shadow: 0 0 0 3px rgba(108, 142, 255, 0.12);
+}
+
+.form-row input.error,
+.form-row select.error {
+  border-color: #E74C3C;
+  box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.10);
+}
+
+.field-error {
+  font-size: 11px;
+  color: #E74C3C;
+  margin-top: 5px;
+  font-weight: 600;
+  display: none;
+}
+
+.field-error.visible { display: block; }
+
+.form-row input::placeholder { color: #BCC3D8; }
+
+.btn-start {
+  width: 100%;
+  padding: 15px;
+  background: linear-gradient(135deg, #6C8EFF, #4A6FE3);
+  color: white;
+  border: none;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.3px;
+  margin-top: 8px;
+}
+
+.btn-start:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(108, 142, 255, 0.35);
+}
+
+.btn-start:active { transform: translateY(0); }
+
+/* ===== NO QUESTIONS MESSAGE ===== */
+.no-questions {
+  padding: 60px 36px;
+  text-align: center;
+}
+
+.no-questions .nq-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+}
+
+.no-questions h3 {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1A1A2E;
+  margin-bottom: 10px;
+}
+
+.no-questions p {
+  font-size: 14px;
+  color: #888;
+  line-height: 1.6;
+}
+
+/* ===== QUIZ SECTION ===== */
+.quiz-topbar {
+  background: linear-gradient(135deg, #1A1A2E, #16213E);
+  padding: 18px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.quiz-progress-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.quiz-progress-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #8899CC;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+
+.progress-track {
+  height: 6px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #6C8EFF, #27AE60);
+  border-radius: 10px;
+  transition: width 0.4s ease;
+  width: 0%;
+}
+
+.timer-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.08);
+  border: 2px solid rgba(108, 142, 255, 0.3);
+  border-radius: 12px;
+  padding: 8px 16px;
+  min-width: 90px;
+  transition: border-color 0.3s, background 0.3s;
+  flex-shrink: 0;
+}
+
+.timer-box.urgent {
+  border-color: rgba(231, 76, 60, 0.7);
+  background: rgba(231, 76, 60, 0.12);
+  animation: pulse-red 1s infinite;
+}
+
+@keyframes pulse-red {
+  0%, 100% { border-color: rgba(231, 76, 60, 0.7); }
+  50% { border-color: rgba(231, 76, 60, 1); }
+}
+
+.timer-label {
+  font-size: 9px;
+  font-weight: 700;
+  color: #8899CC;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+.timer-value {
+  font-size: 22px;
+  font-weight: 800;
+  color: white;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.timer-box.urgent .timer-value { color: #FF6B6B; }
+
+.quiz-body {
+  padding: 32px 36px 36px;
+}
+
+.q-counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #F0F2F8;
+  border-radius: 20px;
+  padding: 5px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #6C8EFF;
+  margin-bottom: 18px;
+}
+
+.q-dot {
+  width: 8px;
+  height: 8px;
+  background: #6C8EFF;
+  border-radius: 50%;
+}
+
+.q-text {
+  font-size: 17px;
+  font-weight: 700;
+  color: #1A1A2E;
+  line-height: 1.55;
+  margin-bottom: 26px;
+}
+
+.options-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.option-btn {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  border: 2px solid #E0E4F0;
+  border-radius: 14px;
+  background: white;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  transition: all 0.18s;
+  width: 100%;
+}
+
+.option-btn:hover:not(:disabled) {
+  border-color: #6C8EFF;
+  background: rgba(108, 142, 255, 0.04);
+}
+
+.option-btn.selected {
+  border-color: #6C8EFF;
+  background: rgba(108, 142, 255, 0.08);
+}
+
+.option-btn:disabled { cursor: default; }
+
+.option-letter {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: #F0F2F8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 800;
+  color: #6C8EFF;
+  flex-shrink: 0;
+  transition: all 0.18s;
+}
+
+.option-btn.selected .option-letter {
+  background: #6C8EFF;
+  color: white;
+}
+
+.option-text {
+  font-size: 14px;
+  color: #333;
+  line-height: 1.45;
+  font-weight: 500;
+}
+
+.btn-next {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  background: linear-gradient(135deg, #6C8EFF, #4A6FE3);
+  color: white;
+  border: none;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.2s;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.btn-next.visible {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.btn-next:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(108, 142, 255, 0.35);
+}
+
+/* ===== RESULTS SECTION ===== */
+.results-header {
+  background: linear-gradient(135deg, #1A1A2E, #16213E);
+  padding: 36px 36px 32px;
+  text-align: center;
+}
+
+.results-header h2 {
+  color: white;
+  font-size: 22px;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.results-header .user-info {
+  color: #8899CC;
+  font-size: 13px;
+}
+
+/* Score ring */
+.score-ring-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 36px 36px 24px;
+  border-bottom: 1px solid #F0F2F8;
+}
+
+.score-ring-container {
+  position: relative;
+  width: 160px;
+  height: 160px;
+}
+
+.score-ring-svg {
+  transform: rotate(-90deg);
+  width: 160px;
+  height: 160px;
+}
+
+.score-ring-bg {
+  fill: none;
+  stroke: #E8ECF5;
+  stroke-width: 12;
+}
+
+.score-ring-fill {
+  fill: none;
+  stroke-width: 12;
+  stroke-linecap: round;
+  stroke-dasharray: 408;
+  stroke-dashoffset: 408;
+  transition: stroke-dashoffset 1.2s ease, stroke 0.5s;
+}
+
+.score-ring-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+
+.score-big {
+  font-size: 36px;
+  font-weight: 900;
+  color: #1A1A2E;
+  line-height: 1;
+}
+
+.score-denom {
+  font-size: 14px;
+  color: #AAA;
+  font-weight: 600;
+}
+
+.score-pct {
+  font-size: 13px;
+  font-weight: 700;
+  color: #6C8EFF;
+  margin-top: 2px;
+}
+
+/* PASS / FAIL badge */
+.pass-fail-badge {
+  display: none;
+  margin: 20px 36px 0;
+  padding: 12px 20px;
+  border-radius: 14px;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+.pass-fail-badge.visible { display: block; }
+.pass-fail-badge.pass {
+  background: rgba(39, 174, 96, 0.12);
+  border: 2px solid rgba(39, 174, 96, 0.4);
+  color: #1B7A40;
+}
+.pass-fail-badge.fail {
+  background: rgba(231, 76, 60, 0.10);
+  border: 2px solid rgba(231, 76, 60, 0.35);
+  color: #B03025;
+}
+
+/* Encouragement message */
+.encourage-msg {
+  margin: 16px 36px 24px;
+  padding: 16px 20px;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.encourage-msg.excellent {
+  background: rgba(39, 174, 96, 0.1);
+  border: 2px solid rgba(39, 174, 96, 0.3);
+  color: #1E7E45;
+}
+
+.encourage-msg.good {
+  background: rgba(108, 142, 255, 0.08);
+  border: 2px solid rgba(108, 142, 255, 0.25);
+  color: #3A5CC9;
+}
+
+.encourage-msg.keep-learning {
+  background: rgba(231, 76, 60, 0.08);
+  border: 2px solid rgba(231, 76, 60, 0.25);
+  color: #B03025;
+}
+
+/* Review section */
+.review-section {
+  padding: 0 36px 32px;
+}
+
+.review-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-bottom: 16px;
+}
+
+.review-item {
+  border: 2px solid #E8ECF5;
+  border-radius: 16px;
+  padding: 18px 20px;
+  margin-bottom: 14px;
+  background: #FAFBFF;
+}
+
+.review-q-num {
+  font-size: 11px;
+  font-weight: 700;
+  color: #AAA;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+}
+
+.review-q-text {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1A1A2E;
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+
+.review-answer-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.review-answer-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.review-answer-pill.your-answer-correct {
+  background: rgba(39, 174, 96, 0.12);
+  color: #1E7E45;
+  border: 1.5px solid rgba(39, 174, 96, 0.35);
+}
+
+.review-answer-pill.your-answer-wrong {
+  background: rgba(231, 76, 60, 0.10);
+  color: #B03025;
+  border: 1.5px solid rgba(231, 76, 60, 0.3);
+}
+
+.review-answer-pill.correct-answer {
+  background: rgba(39, 174, 96, 0.12);
+  color: #1E7E45;
+  border: 1.5px solid rgba(39, 174, 96, 0.35);
+}
+
+.review-pill-label {
+  font-size: 10px;
+  opacity: 0.7;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.review-explanation {
+  margin-top: 10px;
+  padding: 10px 14px;
+  background: rgba(108, 142, 255, 0.06);
+  border-radius: 10px;
+  border-left: 3px solid #6C8EFF;
+  font-size: 12px;
+  color: #555;
+  line-height: 1.6;
+}
+
+.review-explanation strong {
+  color: #4A6FE3;
+}
+
+/* Action buttons */
+.results-actions {
+  display: flex;
+  gap: 12px;
+  padding: 0 36px 36px;
+  flex-wrap: wrap;
+}
+
+.btn-action {
+  flex: 1;
+  min-width: 140px;
+  padding: 14px 20px;
+  border-radius: 14px;
+  border: none;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+
+.btn-action.primary {
+  background: linear-gradient(135deg, #6C8EFF, #4A6FE3);
+  color: white;
+}
+
+.btn-action.primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(108, 142, 255, 0.35);
+}
+
+.btn-action.secondary {
+  background: #F0F2F8;
+  color: #1A1A2E;
+  border: 2px solid #E0E4F0;
+}
+
+.btn-action.secondary:hover {
+  border-color: #6C8EFF;
+  color: #6C8EFF;
+  background: rgba(108, 142, 255, 0.05);
+}
+
+/* Submission status banner */
+.submit-status {
+  margin: 0 36px 16px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  display: none;
+}
+
+.submit-status.success {
+  background: rgba(39, 174, 96, 0.1);
+  color: #1E7E45;
+  border: 1.5px solid rgba(39, 174, 96, 0.3);
+  display: block;
+}
+
+/* ===== FOOTER ===== */
+.footer {
+  text-align: center;
+  padding: 20px 16px 28px;
+  color: #BBB;
+  font-size: 11px;
+  flex-shrink: 0;
+}
+
+.footer a {
+  color: #AAA;
+  text-decoration: none;
+  font-weight: 600;
+  transition: color 0.2s;
+}
+
+.footer a:hover { color: #6C8EFF; }
+
+.footer-sep {
+  display: inline-block;
+  margin: 0 8px;
+  opacity: 0.4;
+}
+
+/* ===== MOBILE ===== */
+@media (max-width: 600px) {
+  .header { padding: 14px 16px; }
+  .header-left h1 { font-size: 15px; }
+  .header-left p { display: none; }
+  .reading-link { font-size: 11px; padding: 6px 12px; }
+  .badge-live { display: none; }
+
+  .main { padding: 20px 12px 40px; }
+
+  .reg-header { padding: 24px 20px 20px; }
+  .reg-header h2 { font-size: 17px; }
+  .reg-body { padding: 24px 20px 28px; }
+
+  .welcome-banner { margin: 16px 20px 0; }
+
+  .card { border-radius: 16px; }
+
+  .quiz-topbar { padding: 14px 18px; }
+  .timer-value { font-size: 18px; }
+  .timer-box { min-width: 76px; padding: 7px 12px; }
+
+  .quiz-body { padding: 22px 20px 28px; }
+  .q-text { font-size: 15px; }
+  .option-btn { padding: 12px 14px; gap: 12px; }
+  .option-text { font-size: 13px; }
+
+  .results-header { padding: 26px 20px 22px; }
+  .results-header h2 { font-size: 18px; }
+  .score-ring-wrap { padding: 28px 20px 20px; }
+
+  .pass-fail-badge { margin: 16px 20px 0; }
+  .encourage-msg { margin: 12px 20px 20px; font-size: 13px; }
+  .review-section { padding: 0 20px 28px; }
+  .results-actions { padding: 0 20px 28px; }
+  .submit-status { margin: 0 20px 14px; }
+
+  .review-answer-row { flex-direction: column; }
+}
+
+@media (max-width: 380px) {
+  .results-actions { flex-direction: column; }
+  .btn-action { min-width: unset; }
+}
+</style>
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<header class="header">
+  <div class="header-left">
+    <h1>Habuild <span>Support</span></h1>
+    <p id="header-subtitle">Weekly Knowledge Test</p>
+  </div>
+  <div class="header-right">
+    <span class="badge badge-live">LIVE</span>
+    <a href="/demo-dashboard.html" class="reading-link">Reading Mode</a>
+  </div>
+</header>
+
+<!-- ===== MAIN ===== -->
+<main class="main">
+  <div class="card">
+
+    <!-- ===== SECTION 1: REGISTRATION ===== -->
+    <div class="section active" id="section-reg">
+      <div class="reg-header">
+        <div class="icon-ring">📋</div>
+        <h2 id="reg-title">Weekly Knowledge Test<br>Habuild Support Team</h2>
+        <p id="reg-subtitle">Answer 10 questions · 15 minute timer · Results instantly</p>
+        <!-- Test name & pass pct shown from config -->
+        <div class="test-name-banner" id="test-name-banner"></div>
+        <div class="pass-pct-note" id="pass-pct-note" style="display:none;"></div>
+      </div>
+
+      <!-- Welcome back banner (shown when session found) -->
+      <div class="welcome-banner" id="welcome-banner">
+        <span id="welcome-text"></span>
+        <button class="not-you" id="not-you-btn">Not you?</button>
+      </div>
+
+      <div class="reg-body">
+        <div class="form-row">
+          <label for="field-name">Full Name</label>
+          <input type="text" id="field-name" placeholder="e.g. Priya Sharma" autocomplete="name" />
+          <div class="field-error" id="err-name">Please enter your full name.</div>
+        </div>
+
+        <div class="form-row">
+          <label for="field-dept">Department</label>
+          <select id="field-dept">
+            <option value="">— Select Department —</option>
+            <option value="WATI Team">WATI Team</option>
+            <option value="Payment Team">Payment Team</option>
+            <option value="DM Team">DM Team</option>
+            <option value="QC Team">QC Team</option>
+            <option value="Calling Team">Calling Team</option>
+            <option value="HCF">HCF</option>
+            <option value="HCF Mentors">HCF Mentors</option>
+            <option value="Email Team">Email Team</option>
+            <option value="Yoga and Physio Team">Yoga and Physio Team</option>
+            <option value="Training Team">Training Team</option>
+          </select>
+          <div class="field-error" id="err-dept">Please select your department.</div>
+        </div>
+
+        <div class="form-row">
+          <label for="field-designation">Designation</label>
+          <select id="field-designation">
+            <option value="">— Select Designation —</option>
+            <option value="Lead">Lead</option>
+            <option value="Team Member">Team Member</option>
+          </select>
+          <div class="field-error" id="err-designation">Please select your designation.</div>
+        </div>
+
+        <div class="form-row">
+          <label for="field-mobile">Mobile Number</label>
+          <input type="tel" id="field-mobile" placeholder="10-digit mobile number" maxlength="10" inputmode="numeric" pattern="[0-9]{10}" autocomplete="tel" />
+          <div class="field-error" id="err-mobile">Please enter a valid 10-digit mobile number.</div>
+        </div>
+
+        <div class="form-row">
+          <label for="field-shift">Shift Timing</label>
+          <select id="field-shift">
+            <option value="">— Select Shift —</option>
+            <option value="Morning Shift (6am – 2pm)">Morning Shift (6am – 2pm)</option>
+            <option value="Evening Shift (2pm – 10pm)">Evening Shift (2pm – 10pm)</option>
+            <option value="Night Shift">Night Shift</option>
+            <option value="HCF Team">HCF Team</option>
+          </select>
+          <div class="field-error" id="err-shift">Please select your shift timing.</div>
+        </div>
+
+        <button class="btn-start" id="btn-start">Start Test &rarr;</button>
+      </div>
+    </div>
+
+    <!-- ===== SECTION 2: QUIZ ===== -->
+    <div class="section" id="section-quiz">
+
+      <div class="quiz-topbar">
+        <div class="quiz-progress-info">
+          <div class="quiz-progress-label" id="quiz-progress-label">Question 1 of 10</div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+        </div>
+        <div class="timer-box" id="timer-box">
+          <div class="timer-label">Time Left</div>
+          <div class="timer-value" id="timer-display">15:00</div>
+        </div>
+      </div>
+
+      <div class="quiz-body">
+        <div class="q-counter" id="q-counter">
+          <div class="q-dot"></div>
+          <span id="q-counter-text">1 / 10</span>
+        </div>
+        <div class="q-text" id="q-text">Loading question...</div>
+
+        <div class="options-grid" id="options-grid">
+          <!-- Options injected by JS -->
+        </div>
+
+        <button class="btn-next" id="btn-next">Next Question &rarr;</button>
+      </div>
+    </div>
+
+    <!-- ===== SECTION 3: RESULTS ===== -->
+    <div class="section" id="section-results">
+
+      <div class="results-header">
+        <h2>Test Complete!</h2>
+        <div class="user-info" id="result-user-info">Great work, team member.</div>
+      </div>
+
+      <!-- Score ring -->
+      <div class="score-ring-wrap">
+        <div class="score-ring-container">
+          <svg class="score-ring-svg" viewBox="0 0 160 160">
+            <circle class="score-ring-bg" cx="80" cy="80" r="65" />
+            <circle class="score-ring-fill" id="score-ring-fill" cx="80" cy="80" r="65" />
+          </svg>
+          <div class="score-ring-center">
+            <div class="score-big" id="score-big">0</div>
+            <div class="score-denom" id="score-denom">/ 10</div>
+            <div class="score-pct" id="score-pct">0%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PASS / FAIL badge -->
+      <div class="pass-fail-badge" id="pass-fail-badge"></div>
+
+      <!-- Encouragement -->
+      <div class="encourage-msg" id="encourage-msg">Keep going!</div>
+
+      <!-- Submission status -->
+      <div class="submit-status" id="submit-status"></div>
+
+      <!-- Review -->
+      <div class="review-section">
+        <div class="review-title">Question Review</div>
+        <div id="review-list">
+          <!-- Injected by JS -->
+        </div>
+      </div>
+
+      <!-- Action buttons -->
+      <div class="results-actions">
+        <a href="/demo-dashboard.html" class="btn-action primary">
+          Reading Mode
+        </a>
+        <button class="btn-action secondary" id="btn-retake">Retake Test</button>
+      </div>
+
+    </div>
+
+  </div><!-- /.card -->
+</main>
+
+<!-- ===== FOOTER ===== -->
+<footer class="footer">
+  &copy; Habuild Support Training System
+  <span class="footer-sep">|</span>
+  <a href="/admin.html">Admin Access</a>
+</footer>
+
+<script>
+// ===================================================================
+// CONFIG
+// ===================================================================
+const SHEET_URL = window.SHEET_CONFIG || '';
+
+// ===================================================================
+// TEST CONFIG from localStorage
+// ===================================================================
+var testConfig = {};
+(function loadTestConfig() {
+  try {
+    var raw = localStorage.getItem('habuild_test_config');
+    if (raw) {
+      testConfig = JSON.parse(raw) || {};
+    }
+  } catch (e) {}
+})();
+
+// Show "no test" immediately if nothing is active
+(function checkActiveTest() {
+  var hasActiveTest = testConfig && Array.isArray(testConfig.questions) && testConfig.questions.length > 0;
+  if (!hasActiveTest) {
+    window.addEventListener('DOMContentLoaded', function() {
+      showNoQuestionsMsg();
+    });
+  }
+})();
+
+var NUM_QUESTIONS  = (testConfig.num_questions && testConfig.num_questions > 0)
+                     ? parseInt(testConfig.num_questions, 10) : 10;
+var MARKS_PER_Q    = (testConfig.marks_per_q  && testConfig.marks_per_q  > 0)
+                     ? parseFloat(testConfig.marks_per_q) : 1;
+var PASS_PCT       = (testConfig.pass_pct !== undefined && testConfig.pass_pct !== '')
+                     ? parseFloat(testConfig.pass_pct) : 50;
+var TEST_NAME      = testConfig.test_name || '';
+
+// ===================================================================
+// STATE
+// ===================================================================
+let userData = {};
+let quizQuestions = [];
+let currentQIndex = 0;
+let selectedOptionIndex = null;
+let userAnswers = [];
+let timerInterval = null;
+let timeLeft = 15 * 60;
+let quizSubmitted = false;
+
+// ===================================================================
+// HELPERS
+// ===================================================================
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function formatTime(secs) {
+  const m = Math.floor(secs / 60);
+  const s = secs % 60;
+  return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+}
+
+// ===================================================================
+// PAGE INIT — apply test config UI + pre-fill from sessionStorage
+// ===================================================================
+(function pageInit() {
+  // --- Apply test config to header/registration UI ---
+  if (TEST_NAME) {
+    var banner = document.getElementById('test-name-banner');
+    banner.textContent = TEST_NAME;
+    banner.classList.add('visible');
+
+    // Update header subtitle
+    document.getElementById('header-subtitle').textContent = TEST_NAME;
+  }
+
+  // Show passing marks note
+  var passNote = document.getElementById('pass-pct-note');
+  if (passNote) {
+    passNote.textContent = 'Passing marks: ' + PASS_PCT + '%';
+    passNote.style.display = 'block';
+  }
+
+  // Update subtitle with dynamic question count
+  document.getElementById('reg-subtitle').textContent =
+    'Answer ' + NUM_QUESTIONS + ' question' + (NUM_QUESTIONS !== 1 ? 's' : '') +
+    ' \u00B7 15 minute timer \u00B7 Results instantly';
+
+  // --- Pre-fill from sessionStorage ---
+  try {
+    var raw = sessionStorage.getItem('habuild_team_member');
+    if (raw) {
+      var member = JSON.parse(raw);
+      if (member && member.name) {
+        // Show welcome banner
+        document.getElementById('welcome-text').textContent =
+          'Welcome back, ' + member.name + '!';
+        document.getElementById('welcome-banner').classList.add('visible');
+
+        // Pre-fill fields
+        document.getElementById('field-name').value   = member.name   || '';
+        document.getElementById('field-mobile').value = member.mobile || '';
+
+        // Pre-select dept
+        var deptSel = document.getElementById('field-dept');
+        if (member.dept) {
+          for (var i = 0; i < deptSel.options.length; i++) {
+            if (deptSel.options[i].value === member.dept) {
+              deptSel.selectedIndex = i;
+              break;
+            }
+          }
+        }
+
+        // Pre-select designation
+        var desSel = document.getElementById('field-designation');
+        if (member.designation) {
+          for (var k = 0; k < desSel.options.length; k++) {
+            if (desSel.options[k].value === member.designation) {
+              desSel.selectedIndex = k;
+              break;
+            }
+          }
+        }
+
+        // Pre-select shift
+        var shiftSel = document.getElementById('field-shift');
+        if (member.shift) {
+          for (var j = 0; j < shiftSel.options.length; j++) {
+            if (shiftSel.options[j].value === member.shift) {
+              shiftSel.selectedIndex = j;
+              break;
+            }
+          }
+        }
+
+        // Track training view (quiz page loaded with a session)
+        trackTrainingView();
+      }
+    }
+  } catch (e) {}
+
+  // "Not you?" handler
+  document.getElementById('not-you-btn').addEventListener('click', function () {
+    try { sessionStorage.removeItem('habuild_team_member'); } catch (e) {}
+    window.location.href = '/index.html';
+  });
+})();
+
+// ===================================================================
+// REGISTRATION
+// ===================================================================
+function validateReg() {
+  let valid = true;
+
+  const name        = document.getElementById('field-name').value.trim();
+  const dept        = document.getElementById('field-dept').value;
+  const designation = document.getElementById('field-designation').value;
+  const mobile      = document.getElementById('field-mobile').value.trim();
+  const shift       = document.getElementById('field-shift').value;
+
+  if (!name || name.length < 2) {
+    showFieldError('field-name', 'err-name', true);
+    valid = false;
+  } else {
+    showFieldError('field-name', 'err-name', false);
+  }
+
+  if (!dept) {
+    showFieldError('field-dept', 'err-dept', true);
+    valid = false;
+  } else {
+    showFieldError('field-dept', 'err-dept', false);
+  }
+
+  if (!designation) {
+    showFieldError('field-designation', 'err-designation', true);
+    valid = false;
+  } else {
+    showFieldError('field-designation', 'err-designation', false);
+  }
+
+  if (!/^\d{10}$/.test(mobile)) {
+    showFieldError('field-mobile', 'err-mobile', true);
+    valid = false;
+  } else {
+    showFieldError('field-mobile', 'err-mobile', false);
+  }
+
+  if (!shift) {
+    showFieldError('field-shift', 'err-shift', true);
+    valid = false;
+  } else {
+    showFieldError('field-shift', 'err-shift', false);
+  }
+
+  if (valid) {
+    userData = { name, department: dept, designation, mobile, shift };
+    // Persist back to sessionStorage on successful start
+    try {
+      sessionStorage.setItem('habuild_team_member',
+        JSON.stringify({ name, dept, designation, mobile, shift }));
+    } catch (e) {}
+  }
+
+  return valid;
+}
+
+function showFieldError(fieldId, errId, show) {
+  const field = document.getElementById(fieldId);
+  const err   = document.getElementById(errId);
+  if (show) {
+    field.classList.add('error');
+    err.classList.add('visible');
+  } else {
+    field.classList.remove('error');
+    err.classList.remove('visible');
+  }
+}
+
+document.getElementById('btn-start').addEventListener('click', function () {
+  if (!validateReg()) return;
+
+  // Use admin-configured test questions (from habuild_test_config)
+  var adminQs = testConfig && testConfig.questions;
+  var allQ;
+  if (adminQs && Array.isArray(adminQs) && adminQs.length > 0) {
+    allQ = adminQs.map(function(q) {
+      return {
+        question:    q.question,
+        options:     q.options,
+        answer:      q.correct || q.answer || 'A',
+        explanation: q.explanation || '',
+        image_url:   q.image_url || ''
+      };
+    });
+  } else {
+    showNoQuestionsMsg();
+    return;
+  }
+
+  // Pick questions according to config (default 10)
+  quizQuestions = shuffle(allQ).slice(0, Math.min(NUM_QUESTIONS, allQ.length));
+  userAnswers = [];
+  currentQIndex = 0;
+  selectedOptionIndex = null;
+  timeLeft = 15 * 60;
+  quizSubmitted = false;
+
+  startQuiz();
+});
+
+// Live validation on blur
+['field-name', 'field-dept', 'field-designation', 'field-mobile', 'field-shift'].forEach(function (id) {
+  const el = document.getElementById(id);
+  el.addEventListener('blur', function () { validateReg(); });
+  el.addEventListener('input',  function () { el.classList.remove('error'); });
+  el.addEventListener('change', function () { el.classList.remove('error'); });
+});
+
+// Allow only digits in mobile field
+document.getElementById('field-mobile').addEventListener('input', function () {
+  this.value = this.value.replace(/\D/g, '').slice(0, 10);
+});
+
+// ===================================================================
+// NO QUESTIONS MESSAGE
+// ===================================================================
+function showNoQuestionsMsg() {
+  const regBody = document.querySelector('#section-reg .reg-body');
+  regBody.innerHTML = '<div class="no-questions">' +
+    '<div class="nq-icon">📭</div>' +
+    '<h3>No test available right now.</h3>' +
+    '<p>Admin has not activated a test paper yet. Please check back later or ask your team lead.</p>' +
+    '</div>';
+}
+
+// ===================================================================
+// QUIZ
+// ===================================================================
+function startQuiz() {
+  showSection('section-quiz');
+  renderQuestion();
+  startTimer();
+}
+
+function renderQuestion() {
+  const q     = quizQuestions[currentQIndex];
+  const total = quizQuestions.length;
+
+  const pct = Math.round((currentQIndex / total) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('quiz-progress-label').textContent =
+    'Question ' + (currentQIndex + 1) + ' of ' + total;
+  document.getElementById('q-counter-text').textContent =
+    (currentQIndex + 1) + ' / ' + total;
+
+  document.getElementById('q-text').textContent = q.question;
+
+  // Show image if question has one
+  var imgEl = document.getElementById('q-image');
+  if (!imgEl) {
+    imgEl = document.createElement('div');
+    imgEl.id = 'q-image';
+    imgEl.style.cssText = 'margin:12px 0;text-align:center;';
+    document.getElementById('q-text').insertAdjacentElement('afterend', imgEl);
+  }
+  if (q.image_url) {
+    imgEl.innerHTML = '<img src="' + q.image_url + '" alt="Question image" style="max-width:100%;max-height:280px;border-radius:10px;object-fit:contain;border:1px solid #E5E7EB;" />';
+    imgEl.style.display = 'block';
+  } else {
+    imgEl.innerHTML = '';
+    imgEl.style.display = 'none';
+  }
+
+  const grid    = document.getElementById('options-grid');
+  grid.innerHTML = '';
+
+  const letters = ['A', 'B', 'C', 'D'];
+  q.options.forEach(function (optText, i) {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.setAttribute('data-index', i);
+
+    const letterSpan = document.createElement('span');
+    letterSpan.className = 'option-letter';
+    letterSpan.textContent = letters[i];
+
+    const textSpan = document.createElement('span');
+    textSpan.className = 'option-text';
+    textSpan.textContent = optText;
+
+    btn.appendChild(letterSpan);
+    btn.appendChild(textSpan);
+    btn.addEventListener('click', function () { selectOption(i); });
+    grid.appendChild(btn);
+  });
+
+  selectedOptionIndex = null;
+  const btnNext = document.getElementById('btn-next');
+  btnNext.classList.remove('visible');
+
+  if (currentQIndex === total - 1) {
+    btnNext.textContent = 'Submit Test \u2713';
+  } else {
+    btnNext.textContent = 'Next Question \u2192';
+  }
+}
+
+function selectOption(index) {
+  selectedOptionIndex = index;
+  document.querySelectorAll('.option-btn').forEach(function (btn, i) {
+    btn.classList.toggle('selected', i === index);
+  });
+  document.getElementById('btn-next').classList.add('visible');
+}
+
+document.getElementById('btn-next').addEventListener('click', function () {
+  if (selectedOptionIndex === null) return;
+  advanceQuestion();
+});
+
+function advanceQuestion() {
+  if (selectedOptionIndex === null) return;
+
+  const q = quizQuestions[currentQIndex];
+  userAnswers.push({
+    question:    q.question,
+    options:     q.options,
+    selected:    selectedOptionIndex,
+    correct:     q.answer,
+    explanation: q.explanation || ''
+  });
+
+  currentQIndex++;
+
+  if (currentQIndex >= quizQuestions.length) {
+    endQuiz();
+  } else {
+    selectedOptionIndex = null;
+    renderQuestion();
+  }
+}
+
+// ===================================================================
+// TIMER
+// ===================================================================
+function startTimer() {
+  clearInterval(timerInterval);
+  updateTimerDisplay();
+  timerInterval = setInterval(function () {
+    timeLeft--;
+    updateTimerDisplay();
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      autoSubmit();
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const el  = document.getElementById('timer-display');
+  const box = document.getElementById('timer-box');
+  el.textContent = formatTime(timeLeft);
+  if (timeLeft < 120) {
+    box.classList.add('urgent');
+  } else {
+    box.classList.remove('urgent');
+  }
+}
+
+function autoSubmit() {
+  if (selectedOptionIndex !== null && currentQIndex < quizQuestions.length) {
+    const q = quizQuestions[currentQIndex];
+    userAnswers.push({
+      question:    q.question,
+      options:     q.options,
+      selected:    selectedOptionIndex,
+      correct:     q.answer,
+      explanation: q.explanation || ''
+    });
+    currentQIndex++;
+  }
+  while (currentQIndex < quizQuestions.length) {
+    const q = quizQuestions[currentQIndex];
+    userAnswers.push({
+      question:    q.question,
+      options:     q.options,
+      selected:    -1,
+      correct:     q.answer,
+      explanation: q.explanation || ''
+    });
+    currentQIndex++;
+  }
+  endQuiz();
+}
+
+// ===================================================================
+// END QUIZ & RESULTS
+// ===================================================================
+function endQuiz() {
+  clearInterval(timerInterval);
+  if (quizSubmitted) return;
+  quizSubmitted = true;
+
+  let score = 0;
+  userAnswers.forEach(function (a) {
+    if (a.selected === a.correct) score++;
+  });
+
+  const total = quizQuestions.length;
+  const pct   = Math.round((score / total) * 100);
+
+  const podScores = {};
+  podScores[userData.department] = { score: score, total: total };
+
+  const resultObj = {
+    name:        userData.name,
+    dept:        userData.department,
+    designation: userData.designation || '',
+    mobile:      userData.mobile,
+    shift:       userData.shift,
+    score:       score,
+    total:       total,
+    percentage:  pct,
+    pass_fail:   pct >= PASS_PCT ? 'Pass' : 'Fail',
+    test_name:   TEST_NAME || 'Weekly Test',
+    timestamp:   new Date().toISOString()
+  };
+
+  saveResultLocally(resultObj);
+  submitToSheet({ score, total, percentage: pct, podScores });
+  renderResults(score, total, pct);
+  showSection('section-results');
+
+  setTimeout(function () { animateScoreRing(score, total); }, 80);
+}
+
+function renderResults(score, total, pct) {
+  const letters = ['A', 'B', 'C', 'D'];
+
+  // User info line
+  document.getElementById('result-user-info').textContent =
+    userData.name + '  \u00B7  ' + userData.department +
+    (userData.designation ? '  \u00B7  ' + userData.designation : '') +
+    '  \u00B7  ' + userData.shift;
+
+  // Score numbers
+  document.getElementById('score-big').textContent  = score;
+  document.getElementById('score-denom').textContent = '/ ' + total;
+  document.getElementById('score-pct').textContent  = pct + '%';
+
+  // PASS / FAIL badge
+  var badge = document.getElementById('pass-fail-badge');
+  badge.classList.add('visible');
+  if (pct >= PASS_PCT) {
+    badge.className = 'pass-fail-badge visible pass';
+    badge.textContent = '\u2713 PASS — ' + pct + '% (passing: ' + PASS_PCT + '%)';
+  } else {
+    badge.className = 'pass-fail-badge visible fail';
+    badge.textContent = '\u2717 FAIL — ' + pct + '% (passing: ' + PASS_PCT + '%)';
+  }
+
+  // Encouragement
+  const msgEl = document.getElementById('encourage-msg');
+  const passThreshold = total * (PASS_PCT / 100);
+  if (score >= Math.ceil(total * 0.8)) {
+    msgEl.className = 'encourage-msg excellent';
+    msgEl.textContent = 'Excellent! You\'re ready to handle any member query!';
+  } else if (score >= Math.ceil(passThreshold)) {
+    msgEl.className = 'encourage-msg good';
+    msgEl.textContent = 'Good effort! Review the missed topics and try again next week.';
+  } else {
+    msgEl.className = 'encourage-msg keep-learning';
+    msgEl.textContent = 'Keep learning! Go through the Reading Mode and try again.';
+  }
+
+  // Review list
+  const reviewList = document.getElementById('review-list');
+  reviewList.innerHTML = '';
+
+  userAnswers.forEach(function (a, i) {
+    const isCorrect = a.selected === a.correct;
+    const isSkipped = a.selected === -1;
+
+    const item = document.createElement('div');
+    item.className = 'review-item';
+
+    const qNum = document.createElement('div');
+    qNum.className = 'review-q-num';
+    qNum.textContent = 'Question ' + (i + 1);
+
+    const qText = document.createElement('div');
+    qText.className = 'review-q-text';
+    qText.textContent = a.question;
+
+    const ansRow = document.createElement('div');
+    ansRow.className = 'review-answer-row';
+
+    const yourPill = document.createElement('div');
+    if (isSkipped) {
+      yourPill.className = 'review-answer-pill your-answer-wrong';
+      yourPill.innerHTML = '<span class="review-pill-label">Your answer:</span> Not answered';
+    } else if (isCorrect) {
+      yourPill.className = 'review-answer-pill your-answer-correct';
+      yourPill.innerHTML =
+        '<span class="review-pill-label">Your answer:</span> ' +
+        letters[a.selected] + '. ' + escHtml(a.options[a.selected]);
+    } else {
+      yourPill.className = 'review-answer-pill your-answer-wrong';
+      yourPill.innerHTML =
+        '<span class="review-pill-label">Your answer:</span> ' +
+        (a.selected >= 0 ? letters[a.selected] + '. ' + escHtml(a.options[a.selected]) : 'Not answered');
+    }
+
+    ansRow.appendChild(yourPill);
+
+    if (!isCorrect) {
+      const correctPill = document.createElement('div');
+      correctPill.className = 'review-answer-pill correct-answer';
+      correctPill.innerHTML =
+        '<span class="review-pill-label">Correct:</span> ' +
+        letters[a.correct] + '. ' + escHtml(a.options[a.correct]);
+      ansRow.appendChild(correctPill);
+    }
+
+    item.appendChild(qNum);
+    item.appendChild(qText);
+    item.appendChild(ansRow);
+
+    if (a.explanation) {
+      const expDiv = document.createElement('div');
+      expDiv.className = 'review-explanation';
+      expDiv.innerHTML = '<strong>Explanation:</strong> ' + escHtml(a.explanation);
+      item.appendChild(expDiv);
+    }
+
+    reviewList.appendChild(item);
+  });
+}
+
+function animateScoreRing(score, total) {
+  const circumference = 2 * Math.PI * 65;
+  const ringEl   = document.getElementById('score-ring-fill');
+  const fraction = score / total;
+  const offset   = circumference * (1 - fraction);
+
+  let color;
+  if (score / total >= 0.8) color = '#27AE60';
+  else if (score / total >= PASS_PCT / 100) color = '#6C8EFF';
+  else color = '#E74C3C';
+
+  ringEl.style.stroke            = color;
+  ringEl.style.strokeDashoffset  = offset;
+}
+
+function escHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+// ===================================================================
+// GOOGLE SHEETS SUBMISSION
+// ===================================================================
+function saveResultLocally(result) {
+  var existing = [];
+  try { existing = JSON.parse(localStorage.getItem('habuild_all_results')) || []; } catch(e) {}
+  result.id = Date.now();
+  existing.push(result);
+  localStorage.setItem('habuild_all_results', JSON.stringify(existing));
+}
+
+function trackTrainingView() {
+  var member = JSON.parse(sessionStorage.getItem('habuild_team_member') || 'null');
+  if (!member) return;
+  var views = [];
+  try { views = JSON.parse(localStorage.getItem('habuild_training_views')) || []; } catch(e) {}
+  views.push({name: member.name, dept: member.dept, designation: member.designation || '', timestamp: Date.now()});
+  localStorage.setItem('habuild_training_views', JSON.stringify(views));
+}
+
+function submitToSheet(data) {
+  const payload = {
+    name:        userData.name,
+    dept:        userData.department,
+    department:  userData.department,
+    designation: userData.designation || '',
+    mobile:      userData.mobile,
+    shift:       userData.shift,
+    score:       data.score,
+    total:       data.total,
+    percentage:  data.percentage + '%',
+    pass_fail:   data.percentage >= (testConfig.pass_pct || 50) ? 'Pass' : 'Fail',
+    date:        new Date().toISOString(),
+    timestamp:   new Date().toISOString(),
+    test_name:   TEST_NAME || 'Weekly Test'
+  };
+
+  // POST to our serverless results API (works cross-device)
+  fetch('/api/results', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  })
+  .then(function(res) { return res.json(); })
+  .then(function(json) {
+    const statusEl = document.getElementById('submit-status');
+    if (json.ok) {
+      statusEl.textContent = 'Your result has been recorded successfully.';
+      statusEl.className = 'submit-status success';
+    }
+  })
+  .catch(function () {
+    // Fail silently — result already saved locally
+  });
+}
+
+// ===================================================================
+// RETAKE TEST
+// ===================================================================
+document.getElementById('btn-retake').addEventListener('click', function () {
+  userData       = {};
+  quizQuestions  = [];
+  userAnswers    = [];
+  currentQIndex  = 0;
+  selectedOptionIndex = null;
+  quizSubmitted  = false;
+  clearInterval(timerInterval);
+  timeLeft = 15 * 60;
+
+  const statusEl = document.getElementById('submit-status');
+  statusEl.className = 'submit-status';
+  statusEl.textContent = '';
+
+  const ringEl = document.getElementById('score-ring-fill');
+  ringEl.style.strokeDashoffset = '408';
+  ringEl.style.stroke = '#6C8EFF';
+
+  // Hide PASS/FAIL badge
+  var badge = document.getElementById('pass-fail-badge');
+  badge.className = 'pass-fail-badge';
+  badge.textContent = '';
+
+  // Re-apply session pre-fill
+  var name        = '';
+  var dept        = '';
+  var designation = '';
+  var mobile      = '';
+  var shift       = '';
+  try {
+    var raw = sessionStorage.getItem('habuild_team_member');
+    if (raw) {
+      var m = JSON.parse(raw);
+      name        = m.name        || '';
+      dept        = m.dept        || '';
+      designation = m.designation || '';
+      mobile      = m.mobile      || '';
+      shift       = m.shift       || '';
+    }
+  } catch (e) {}
+
+  document.getElementById('field-name').value   = name;
+  document.getElementById('field-mobile').value = mobile;
+
+  var deptSel = document.getElementById('field-dept');
+  deptSel.value = '';
+  if (dept) {
+    for (var i = 0; i < deptSel.options.length; i++) {
+      if (deptSel.options[i].value === dept) { deptSel.selectedIndex = i; break; }
+    }
+  }
+
+  var desSel = document.getElementById('field-designation');
+  desSel.value = '';
+  if (designation) {
+    for (var k = 0; k < desSel.options.length; k++) {
+      if (desSel.options[k].value === designation) { desSel.selectedIndex = k; break; }
+    }
+  }
+
+  var shiftSel = document.getElementById('field-shift');
+  shiftSel.value = '';
+  if (shift) {
+    for (var j = 0; j < shiftSel.options.length; j++) {
+      if (shiftSel.options[j].value === shift) { shiftSel.selectedIndex = j; break; }
+    }
+  }
+
+  ['field-name', 'field-dept', 'field-designation', 'field-mobile', 'field-shift'].forEach(function (id) {
+    document.getElementById(id).classList.remove('error');
+  });
+  ['err-name', 'err-dept', 'err-designation', 'err-mobile', 'err-shift'].forEach(function (id) {
+    document.getElementById(id).classList.remove('visible');
+  });
+
+  // Restore reg body if it was replaced with no-questions msg
+  const regSection = document.getElementById('section-reg');
+  const regBody    = regSection.querySelector('.reg-body');
+  if (!regBody || !document.getElementById('btn-start')) {
+    location.reload();
+    return;
+  }
+
+  showSection('section-reg');
+});
+</script>
+</body>
+</html>

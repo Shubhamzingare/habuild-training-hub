@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Habuild Training Hub</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 24px;
+}
+
+/* LOGO AREA */
+.logo-area {
+  text-align: center;
+  margin-bottom: 48px;
+}
+.logo-icon {
+  width: 80px;
+  height: 80px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #6C8EFF, #3949AB);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40px;
+  margin: 0 auto 20px;
+  box-shadow: 0 8px 32px rgba(108, 142, 255, 0.4);
+}
+.logo-area h1 {
+  color: #fff;
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+.logo-area p {
+  color: #8899CC;
+  font-size: 14px;
+  margin-top: 10px;
+}
+
+/* CARDS GRID */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  max-width: 900px;
+  width: 100%;
+}
+
+.card {
+  background: white;
+  border-radius: 16px;
+  padding: 32px 24px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.2);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+}
+
+.card-icon {
+  font-size: 32px;
+}
+.card-title {
+  font-size: 18px;
+  font-weight: 800;
+  color: #1a1a2e;
+}
+.card-desc {
+  font-size: 13px;
+  color: #777;
+  line-height: 1.6;
+  flex: 1;
+}
+
+.card-btn {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  color: white;
+  text-align: center;
+  text-decoration: none;
+  margin-top: 4px;
+  transition: opacity 0.2s;
+}
+.card-btn:hover { opacity: 0.88; }
+
+.btn-indigo  { background: #6366F1; }
+.btn-green   { background: #10B981; }
+.btn-orange  { background: #F59E0B; }
+
+/* FOOTER */
+.footer {
+  margin-top: 40px;
+  color: #4A5568;
+  font-size: 12px;
+  text-align: center;
+}
+
+/* RESPONSIVE */
+@media (max-width: 700px) {
+  .cards {
+    grid-template-columns: 1fr;
+    max-width: 360px;
+  }
+  .logo-area h1 { font-size: 26px; }
+}
+</style>
+</head>
+<body>
+
+<div class="logo-area">
+  <div class="logo-icon">🏋️</div>
+  <h1>Habuild Training Hub</h1>
+  <p>Support Team Training &amp; Knowledge Base</p>
+</div>
+
+<div class="cards" style="grid-template-columns:repeat(2,1fr);max-width:620px;">
+
+  <!-- Card 1: Training Dashboard -->
+  <div class="card">
+    <div class="card-icon">📖</div>
+    <div class="card-title">Training Dashboard</div>
+    <div class="card-desc">Read pod updates and WATI training material</div>
+    <a href="/demo-dashboard.html" class="card-btn btn-indigo">Open Training →</a>
+  </div>
+
+  <!-- Card 2: Weekly Test -->
+  <div class="card">
+    <div class="card-icon">📝</div>
+    <div class="card-title">Weekly Test</div>
+    <div class="card-desc">Take this week's knowledge test and see your results</div>
+    <a href="/quiz.html" class="card-btn btn-green">Take Test →</a>
+  </div>
+
+</div>
+
+<div class="footer">Habuild Internal Training Platform &nbsp;·&nbsp; Support Team Only</div>
+
+</body>
+</html>

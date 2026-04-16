@@ -1,0 +1,1718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Habuild Demo Updates — Support Training Dashboard</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Segoe UI',sans-serif; background:#F0F2F8; color:#1A1A2E; }
+
+/* HEADER */
+.header {
+  background:linear-gradient(135deg,#1A1A2E,#16213E);
+  padding:22px 36px; display:flex; align-items:center; justify-content:space-between;
+}
+.header-left h1 { color:#fff; font-size:20px; font-weight:800; }
+.header-left h1 span { color:#6C8EFF; }
+.header-left p { color:#8899CC; font-size:12px; margin-top:3px; }
+.header-right { display:flex; gap:10px; align-items:center; }
+.badge { padding:6px 14px; border-radius:20px; font-size:12px; font-weight:700; }
+.badge-live { background:#27AE60; color:white; }
+.badge-date { background:rgba(255,255,255,0.1); color:#AAB; }
+
+/* NAV PILLS */
+.nav-pill {
+  color:#C0CCEE; font-size:12px; font-weight:700; text-decoration:none;
+  padding:6px 14px; border-radius:20px; border:1px solid rgba(255,255,255,0.18);
+  transition:all 0.2s; background:transparent; white-space:nowrap;
+}
+.nav-pill:hover { background:rgba(255,255,255,0.12); color:#fff; }
+
+/* SEARCH BAR */
+.search-bar {
+  background:#fff; border-bottom:1px solid #E0E4F0;
+  padding:12px 36px; display:flex; gap:12px; align-items:center;
+}
+.search-bar input {
+  flex:1; border:2px solid #E0E4F0; border-radius:24px;
+  padding:9px 18px; font-size:13px; outline:none;
+  transition:border 0.2s;
+}
+.search-bar input:focus { border-color:#6C8EFF; }
+.search-bar input::placeholder { color:#BBB; }
+.search-hint { font-size:12px; color:#AAA; }
+
+/* FILTERS */
+.filters {
+  background:white; padding:12px 36px;
+  display:flex; gap:8px; flex-wrap:wrap; align-items:center;
+  border-bottom:1px solid #E8ECF5;
+  position:sticky; top:0; z-index:100;
+  box-shadow:0 2px 8px rgba(0,0,0,0.06);
+}
+.filters-label { font-size:12px; color:#888; font-weight:600; }
+.filter-btn {
+  padding:6px 14px; border-radius:20px; border:2px solid #E0E4F0;
+  background:white; cursor:pointer; font-size:12px; font-weight:600;
+  color:#555; transition:all 0.2s;
+}
+.filter-btn:hover { border-color:#6C8EFF; color:#6C8EFF; }
+.filter-btn.active { background:#1A1A2E; color:white; border-color:#1A1A2E; }
+.search-bar-inline {
+  margin-left:auto; display:flex; align-items:center; gap:8px;
+}
+.search-bar-inline input {
+  border:1px solid #E0E4F0; border-radius:20px;
+  padding:6px 14px; font-size:12px; outline:none; width:200px;
+}
+
+/* DASHBOARD TAB BAR */
+.dash-tabs {
+  background:white; border-bottom:2px solid #E8ECF5;
+  padding:0 36px; display:flex; gap:0; align-items:stretch;
+}
+.dash-tab-btn {
+  padding:14px 28px; font-size:14px; font-weight:700;
+  cursor:pointer; border:none; background:transparent;
+  color:#888; border-bottom:3px solid transparent;
+  margin-bottom:-2px; transition:all 0.2s;
+  display:flex; align-items:center; gap:8px;
+}
+.dash-tab-btn:hover { color:#6C8EFF; }
+.dash-tab-btn.active { color:#6C8EFF; border-bottom-color:#6C8EFF; }
+
+/* MAIN CONTENT */
+.content-inner { padding:24px 36px; }
+
+/* CYCLE HEADER */
+.cycle-top {
+  display:flex; justify-content:space-between; align-items:flex-start;
+  margin-bottom:20px;
+}
+.cycle-top h2 { font-size:18px; font-weight:800; }
+.cycle-top .sub { font-size:12px; color:#888; margin-top:3px; }
+
+/* STAT CARDS */
+.stats { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:24px; }
+.stat {
+  background:white; border-radius:12px; padding:14px 18px;
+  box-shadow:0 1px 4px rgba(0,0,0,0.06);
+}
+.stat-num { font-size:26px; font-weight:900; color:#1A1A2E; }
+.stat-label { font-size:11px; color:#888; margin-top:2px; }
+.stat-green .stat-num { color:#27AE60; }
+.stat-blue .stat-num  { color:#2980B9; }
+.stat-orange .stat-num { color:#E67E22; }
+
+/* POD CARDS — COMPACT LIST */
+.pods-list { display:flex; flex-direction:column; gap:16px; margin-bottom:28px; }
+
+.pod-block {
+  background:white; border-radius:14px;
+  box-shadow:0 1px 6px rgba(0,0,0,0.07);
+  overflow:hidden;
+}
+.pod-block.hidden { display:none; }
+
+.pod-top {
+  display:flex; align-items:stretch; cursor:pointer;
+  transition:background 0.2s;
+}
+.pod-top:hover .pod-top-main { background:#FAFBFF; }
+
+.pod-color-bar { width:6px; flex-shrink:0; }
+.pod-top-main {
+  flex:1; padding:14px 18px;
+  display:flex; align-items:center; justify-content:space-between;
+  transition:background 0.2s;
+}
+.pod-top-left { display:flex; align-items:center; gap:12px; }
+.pod-emoji { font-size:22px; }
+.pod-title { font-size:14px; font-weight:700; }
+.pod-subtitle { font-size:11px; color:#888; margin-top:2px; }
+
+.pod-top-right { display:flex; gap:8px; align-items:center; }
+.status-pill {
+  padding:4px 10px; border-radius:20px; font-size:11px; font-weight:700;
+}
+.pill-done    { background:#E8F8F0; color:#1E8449; }
+.pill-wip     { background:#FFF3E0; color:#E65100; }
+.pill-pending { background:#F0F3FF; color:#3949AB; }
+.pill-empty   { background:#F5F5F5; color:#999; }
+.expand-icon  { color:#BBB; font-size:14px; transition:transform 0.3s; }
+.expand-icon.open { transform:rotate(180deg); }
+
+/* POD DETAIL */
+.pod-detail {
+  max-height:0; overflow:hidden;
+  transition:max-height 0.4s ease;
+  border-top:1px solid #F0F0F0;
+}
+.pod-detail.open { max-height:3000px; }
+.pod-detail-inner { padding:20px 24px; }
+
+/* DETAIL GRID */
+.detail-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:20px; }
+.detail-col {}
+.detail-heading {
+  font-size:11px; font-weight:800; text-transform:uppercase;
+  letter-spacing:0.8px; color:#888; margin-bottom:10px;
+  padding-bottom:6px; border-bottom:2px solid #F0F0F0;
+}
+
+.update-item {
+  display:flex; gap:10px; padding:8px 0;
+  border-bottom:1px solid #F8F8F8; font-size:13px; color:#333;
+  align-items:flex-start;
+}
+.update-item:last-child { border-bottom:none; }
+.update-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; margin-top:4px; }
+.dot-green  { background:#27AE60; }
+.dot-orange { background:#F39C12; }
+.dot-blue   { background:#3498DB; }
+.dot-red    { background:#E74C3C; }
+
+/* SUPPORT GUIDE */
+.support-guide {
+  background:linear-gradient(135deg,#EEF2FF,#F5F0FF);
+  border-radius:10px; padding:16px 18px; margin-bottom:16px;
+}
+.support-guide-title {
+  font-size:12px; font-weight:800; color:#4455AA;
+  text-transform:uppercase; letter-spacing:0.8px; margin-bottom:12px;
+}
+.query-card {
+  background:white; border-radius:8px; margin-bottom:10px;
+  overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,0.06);
+}
+.query-q {
+  padding:10px 14px; font-size:13px; font-weight:600; color:#333;
+  background:#F8F9FF; border-bottom:1px solid #EEF;
+  display:flex; align-items:center; gap:8px;
+}
+.query-q .q-icon { color:#6C8EFF; font-weight:800; }
+.query-a { padding:10px 14px; font-size:13px; color:#555; line-height:1.6; }
+.query-a strong { color:#1A1A2E; }
+
+/* COMING NEXT */
+.coming-grid { display:flex; flex-wrap:wrap; gap:8px; }
+.coming-tag {
+  padding:6px 14px; border-radius:20px; font-size:12px; font-weight:600;
+  background:#F0F3FF; color:#3949AB; border:1px solid #D0D8FF;
+}
+
+/* SLIDES SECTION */
+.slides-section { margin-top:18px; }
+.slides-toggle-btn {
+  background:#F0F3FF; border:2px solid #D0D8FF; color:#3949AB;
+  padding:9px 20px; border-radius:20px; font-size:13px; font-weight:700;
+  cursor:pointer; transition:all 0.2s; display:flex; align-items:center; gap:6px;
+}
+.slides-toggle-btn:hover { background:#3949AB; color:white; border-color:#3949AB; }
+.slides-embed { margin-top:14px; border-radius:12px; overflow:hidden; box-shadow:0 2px 12px rgba(0,0,0,0.1); }
+.slides-embed iframe { display:block; border:none; width:100%; height:540px; }
+
+/* FAQ SECTION */
+.faq-section { margin-top:24px; }
+.faq-section-title {
+  font-size:15px; font-weight:800; margin-bottom:14px; color:#1A1A2E;
+  display:flex; align-items:center; gap:8px;
+}
+.faq-item {
+  background:white; border-radius:10px; margin-bottom:8px;
+  box-shadow:0 1px 4px rgba(0,0,0,0.05); overflow:hidden;
+}
+.faq-q {
+  padding:13px 18px; font-size:13px; font-weight:600;
+  cursor:pointer; display:flex; justify-content:space-between; align-items:center;
+  color:#1A1A2E;
+}
+.faq-q:hover { background:#FAFBFF; }
+.faq-a {
+  max-height:0; overflow:hidden; font-size:13px; color:#555;
+  line-height:1.7; transition:max-height 0.3s, padding 0.3s;
+  padding:0 18px;
+}
+.faq-a.open { max-height:300px; padding:0 18px 14px; }
+.faq-arrow { color:#CCC; transition:transform 0.3s; }
+.faq-arrow.open { transform:rotate(180deg); }
+.faq-pod-tag {
+  font-size:10px; font-weight:700; padding:2px 8px; border-radius:10px;
+  margin-right:8px;
+}
+
+/* EMPTY STATE */
+.empty-pod {
+  text-align:center; padding:24px; color:#CCC;
+}
+.empty-pod .e-icon { font-size:28px; margin-bottom:6px; }
+.empty-pod p { font-size:12px; }
+.upload-hint {
+  display:inline-block; margin-top:8px;
+  background:#F0F3FF; color:#6C8EFF;
+  padding:5px 12px; border-radius:8px; font-size:11px; font-weight:600;
+}
+
+/* POD COLOR BARS */
+.bar-growth     { background:#27AE60; }
+.bar-mobile     { background:#2980B9; }
+.bar-crm        { background:#8E44AD; }
+.bar-beetu      { background:#E67E22; }
+.bar-experience { background:#E91E8C; }
+.bar-platform   { background:#16A085; }
+.bar-insights   { background:#C0392B; }
+.bar-design     { background:#D35400; }
+.bar-dayzero    { background:#2C3E50; }
+.bar-techpix    { background:#6C8EFF; }
+
+/* CYCLE HIDE */
+.cycle-view { display:none; }
+.cycle-view.active { display:block; }
+
+/* WATI TRAINING TAB */
+.wt-header {
+  padding:28px 28px 0;
+}
+.wt-header h2 {
+  font-size:22px; font-weight:800; color:#1A1A2E; margin-bottom:6px;
+}
+.wt-header p {
+  font-size:13px; color:#888; margin-bottom:24px;
+}
+.wt-grid {
+  display:grid; grid-template-columns:repeat(3,1fr); gap:20px;
+  padding:0 28px 32px;
+}
+.wt-card {
+  background:white; border-radius:14px;
+  box-shadow:0 2px 10px rgba(0,0,0,0.07);
+  padding:22px; display:flex; flex-direction:column; gap:12px;
+}
+.wt-card-icon {
+  width:44px; height:44px; border-radius:10px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:22px; flex-shrink:0;
+}
+.wt-card-title { font-size:15px; font-weight:800; color:#1A1A2E; }
+.wt-card-desc { font-size:12px; color:#777; line-height:1.6; flex:1; }
+.wt-card-btn {
+  padding:8px 16px; border-radius:20px; border:none;
+  font-size:12px; font-weight:700; cursor:pointer;
+  transition:all 0.2s; text-align:center; display:inline-block;
+}
+.wt-btn-soon {
+  background:#F5F5F5; color:#AAA; cursor:default;
+}
+.wt-btn-view {
+  background:#6C8EFF; color:white;
+}
+.wt-btn-view:hover { background:#5577EE; }
+
+/* FOOTER */
+.footer {
+  background:#1A1A2E; color:#556; text-align:center;
+  padding:14px; font-size:11px;
+}
+</style>
+</head>
+<body>
+
+<!-- TRAINING LOCK OVERLAY -->
+<div id="lock-overlay" style="display:none;position:fixed;inset:0;background:linear-gradient(135deg,#1A1A2E,#16213E);z-index:9999;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:24px;">
+  <div style="font-size:60px;margin-bottom:20px;">🔒</div>
+  <div style="color:white;font-size:26px;font-weight:800;margin-bottom:12px;">Training Mode is Locked</div>
+  <div style="color:#8899CC;font-size:15px;margin-bottom:32px;max-width:400px;line-height:1.6;">The admin has locked reading mode for now.<br>Please take your weekly test instead.</div>
+  <a href="/quiz.html" style="background:#27AE60;color:white;padding:14px 36px;border-radius:30px;font-size:15px;font-weight:800;text-decoration:none;box-shadow:0 4px 20px rgba(39,174,96,0.4);">📝 Take Weekly Test</a>
+  <div style="margin-top:20px;color:#556;font-size:12px;">Contact your admin if you need access</div>
+</div>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <h1>🏋️ Habuild <span>Training</span></h1>
+    <p>Know what's been built · Know what to tell members · Updated every 15 days</p>
+  </div>
+  <div class="header-right">
+    <a href="/quiz.html" class="nav-pill">📝 Take Test</a>
+    <span class="badge badge-date">📅 April 14, 2026</span>
+    <span class="badge badge-live">🟢 Live</span>
+  </div>
+</div>
+
+<!-- FILTERS + SEARCH -->
+<div class="filters">
+  <span class="filters-label">Filter:</span>
+  <button class="filter-btn active" onclick="filterPod('all',this)">All Pods</button>
+  <button class="filter-btn" onclick="filterPod('mobile',this)">📱 Mobile</button>
+  <button class="filter-btn" onclick="filterPod('crm',this)">💬 CRM</button>
+  <button class="filter-btn" onclick="filterPod('beetu',this)">🤖 Beetu</button>
+  <button class="filter-btn" onclick="filterPod('experience',this)">🫂 Experience</button>
+  <button class="filter-btn" onclick="filterPod('growth',this)">🌱 Growth</button>
+  <button class="filter-btn" onclick="filterPod('platform',this)">🔗 Platform</button>
+  <button class="filter-btn" onclick="filterPod('insights',this)">🔍 Insights</button>
+  <button class="filter-btn" onclick="filterPod('design',this)">🎨 Design</button>
+  <button class="filter-btn" onclick="filterPod('dayzero',this)">⚡ Dayzero</button>
+  <button class="filter-btn" onclick="filterPod('techpix',this)">🤝 Techpix</button>
+  <div class="search-bar-inline">
+    <input type="text" placeholder="🔍  Search updates or FAQs..." oninput="searchContent(this.value)" />
+  </div>
+</div>
+
+<!-- MAIN TAB BAR -->
+<div class="dash-tabs">
+  <button class="dash-tab-btn active" data-tab="nd" onclick="switchDashTab('nd')">📦 New Deployments</button>
+  <button class="dash-tab-btn" data-tab="wt" onclick="switchDashTab('wt')">📚 WATI Training</button>
+</div>
+
+<!-- ═══ TAB: NEW DEPLOYMENTS ═══ -->
+<div id="tab-nd">
+
+  <!-- CYCLE NAVIGATION BAR -->
+  <div style="background:#F0F4FF;border-bottom:1px solid #E0E7FF;padding:10px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+    <span style="font-size:12px;font-weight:700;color:#6366F1;">📅 Sprint:</span>
+    <select id="cycle-select" onchange="selectSprint(this.value)" style="padding:6px 12px;border-radius:8px;border:2px solid #C7D2FE;font-size:13px;font-weight:600;color:#3730A3;background:white;cursor:pointer;outline:none;">
+      <option value="Apr 15 – Apr 28, 2026">Sprint 7: Apr 15–28, 2026 (Upcoming)</option>
+      <option value="Apr 1 – Apr 14, 2026" selected>Sprint 6: Apr 1–14, 2026 (Current)</option>
+      <option value="Mar 16 – Mar 31, 2026">Sprint 5: Mar 16–31, 2026</option>
+      <option value="Mar 1 – Mar 15, 2026">Sprint 4: Mar 1–15, 2026</option>
+      <option value="Feb 14 – Feb 28, 2026">Sprint 3: Feb 14–28, 2026</option>
+      <option value="Feb 1 – Feb 13, 2026">Sprint 2: Feb 1–13, 2026</option>
+      <option value="Jan 16 – Jan 31, 2026">Sprint 1: Jan 16–31, 2026</option>
+    </select>
+    <span id="cycle-content-status" style="font-size:12px;color:#6B7280;"></span>
+  </div>
+
+  <div class="content-inner">
+
+  <!-- ═══ CYCLE: APR 14 ═══ -->
+  <div class="cycle-view active" id="cycle-apr14">
+
+    <div class="cycle-top">
+      <div>
+        <h2>Demo Day — April 14, 2026</h2>
+        <div class="sub">Cycle: April 1 – April 14 &nbsp;·&nbsp; 10 Pods &nbsp;·&nbsp; Support team training reference</div>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats">
+      <div class="stat stat-green">
+        <div class="stat-num">3</div>
+        <div class="stat-label">Features Deployed</div>
+      </div>
+      <div class="stat stat-orange">
+        <div class="stat-num">3</div>
+        <div class="stat-label">In Progress</div>
+      </div>
+      <div class="stat stat-blue">
+        <div class="stat-num">5</div>
+        <div class="stat-label">Coming Next</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">10</div>
+        <div class="stat-label">Pods Presented</div>
+      </div>
+    </div>
+
+    <!-- PODS LIST -->
+    <div class="pods-list" id="pods-list">
+
+      <!-- ── MOBILE POD ── -->
+      <div class="pod-block" data-pod="mobile" id="mobile-pod">
+        <div class="pod-top" onclick="togglePod('mobile-detail', 'mobile-arrow')">
+          <div class="pod-color-bar bar-mobile"></div>
+          <div class="pod-top-main">
+            <div class="pod-top-left">
+              <span class="pod-emoji">📱</span>
+              <div>
+                <div class="pod-title">Mobile & TV Pod</div>
+                <div class="pod-subtitle">12:45 PM – 1:30 PM &nbsp;·&nbsp; Mobile app development</div>
+              </div>
+            </div>
+            <div class="pod-top-right">
+              <span class="status-pill pill-done">✅ 3 Deployed</span>
+              <span class="status-pill pill-wip">🔧 3 In Progress</span>
+              <span class="status-pill pill-pending">🔜 5 Coming</span>
+              <span class="expand-icon" id="mobile-arrow">▼</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pod-detail" id="mobile-detail">
+          <div class="pod-detail-inner">
+
+            <!-- WHAT CHANGED -->
+            <div class="detail-grid">
+              <div class="detail-col">
+                <div class="detail-heading">✅ Deployed This Sprint</div>
+                <div class="update-item">
+                  <div class="update-dot dot-green"></div>
+                  <div><strong>Walk App</strong> — Now live on Google Play Store. Members can download it directly. &nbsp;<a href="https://play.google.com/store/search?q=habuild+walk&c=apps" target="_blank" style="background:#27AE60;color:white;padding:2px 10px;border-radius:12px;font-size:11px;font-weight:700;text-decoration:none;">▶ Download Link</a></div>
+                </div>
+                <div class="update-item">
+                  <div class="update-dot dot-green"></div>
+                  <div><strong>Jailbroken check removed (YE App)</strong> — App no longer blocks content on compromised phones.</div>
+                </div>
+                <div class="update-item">
+                  <div class="update-dot dot-green"></div>
+                  <div><strong>Android poster crash fixed</strong> — Members can now download posters from the Habuild App on Android without crash.</div>
+                </div>
+              </div>
+              <div class="detail-col">
+                <div class="detail-heading">🔧 In Progress</div>
+                <div class="update-item">
+                  <div class="update-dot dot-orange"></div>
+                  <div><strong>QR Login on TV App</strong> — Members will scan QR code to log in to TV App. Coming soon.</div>
+                </div>
+                <div class="update-item">
+                  <div class="update-dot dot-orange"></div>
+                  <div><strong>Water Reminder App</strong> — Standalone app for hydration reminders. Being built.</div>
+                </div>
+                <div class="update-item">
+                  <div class="update-dot dot-red"></div>
+                  <div><strong>International Timezone Bug</strong> — International members see wrong session timings. Backend team is fixing.</div>
+                </div>
+                <div class="detail-heading" style="margin-top:14px;">🔜 Coming Next Sprint</div>
+                <div class="coming-grid">
+                  <span class="coming-tag">Appsflyer for Marketing</span>
+                  <span class="coming-tag">Strong Everyday Challenge</span>
+                  <span class="coming-tag">Yoga Everyday Hindi</span>
+                  <span class="coming-tag">Referral & Gifting Flow</span>
+                  <span class="coming-tag">FAQ Web Portal (YE/Walk/Nidra)</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- SUPPORT GUIDE -->
+            <div class="support-guide">
+              <div class="support-guide-title">🎯 Support Team Guide — How to Answer Member Queries</div>
+
+              <div class="query-card">
+                <div class="query-q"><span class="q-icon">Q</span> Member says the app is crashing when downloading posters on Android</div>
+                <div class="query-a"><strong>Answer:</strong> This issue has been fixed in our latest update! Please ask the member to update the Habuild App from the Play Store and try again. If the issue persists, collect their app version and escalate.</div>
+              </div>
+
+              <div class="query-card">
+                <div class="query-q"><span class="q-icon">Q</span> Member asks where to find the Walk App</div>
+                <div class="query-a"><strong>Answer:</strong> The Walk App is now available on the Google Play Store! Members can search "Habuild Walk" and download it directly. (Note: iOS availability — confirm with tech team.)</div>
+              </div>
+
+              <div class="query-card">
+                <div class="query-q"><span class="q-icon">Q</span> International member says session timings are wrong on the app</div>
+                <div class="query-a"><strong>Answer:</strong> We're aware of this issue and our backend team is actively working on a fix. Apologise for the inconvenience and ask them to manually check session timings on the website in the meantime.</div>
+              </div>
+
+              <div class="query-card">
+                <div class="query-q"><span class="q-icon">Q</span> Member asks how to log in to the TV App</div>
+                <div class="query-a"><strong>Answer:</strong> Currently, TV App login is in progress — QR login is being developed and will be available soon. For now, guide them to use their regular login credentials on the TV App.</div>
+              </div>
+
+              <div class="query-card">
+                <div class="query-q"><span class="q-icon">Q</span> Member says the app was blocking content on their phone</div>
+                <div class="query-a"><strong>Answer:</strong> This was due to a security check that has now been removed. Please ask the member to update their app to the latest version — content should no longer be restricted.</div>
+              </div>
+            </div>
+
+            <!-- SLIDES EMBED -->
+            <div class="slides-section">
+              <button class="slides-toggle-btn" onclick="toggleSlides('mobile-slides', this)">📊 View Full Slides ▼</button>
+              <div class="slides-embed" id="mobile-slides" style="display:none;">
+                <iframe src="/ppts/Mobile%20%26%20TV%20Pod%20Demo%20-%20April%2014%202026.pdf"></iframe>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div><!-- /mobile pod -->
+
+      <!-- ── GROWTH x TECHPIX ── -->
+      <div class="pod-block" data-pod="growth-techpix" id="techpix-pod">
+        <div class="pod-top" onclick="togglePod('techpix-detail','techpix-arrow')">
+          <div class="pod-color-bar bar-techpix"></div>
+          <div class="pod-top-main">
+            <div class="pod-top-left">
+              <span class="pod-emoji">🤝</span>
+              <div>
+                <div class="pod-title">Growth x Techpix</div>
+                <div class="pod-subtitle">11:00 AM – 11:45 AM &nbsp;·&nbsp; Tools + Offline Meetups</div>
+              </div>
+            </div>
+            <div class="pod-top-right">
+              <span class="status-pill pill-empty">📋 No slides yet</span>
+              <span class="expand-icon" id="techpix-arrow">▼</span>
+            </div>
+          </div>
+        </div>
+        <div class="pod-detail" id="techpix-detail">
+          <div class="pod-detail-inner">
+            <div class="empty-pod" style="text-align:center;padding:32px 16px;">
+              <div style="font-size:28px;margin-bottom:8px;">📋</div>
+              <div style="font-size:14px;font-weight:600;color:#777;">No updates uploaded for this sprint</div>
+              <div style="font-size:12px;color:#bbb;margin-top:6px;">Slides will appear here once admin uploads them in the Content tab</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── EXPERIENCE POD ── -->
+      <div class="pod-block" data-pod="experience" id="experience-pod">
+        <div class="pod-top" onclick="togglePod('experience-detail','experience-arrow')">
+          <div class="pod-color-bar bar-experience"></div>
+          <div class="pod-top-main">
+            <div class="pod-top-left">
+              <span class="pod-emoji">🫂</span>
+              <div>
+                <div class="pod-title">Experience Pod</div>
+                <div class="pod-subtitle">12:00 PM – 12:45 PM &nbsp;·&nbsp; Member experience & journey</div>
+              </div>
+            </div>
+            <div class="pod-top-right">
+              <span class="status-pill pill-done">✅ 6 On Production</span>
+              <span class="status-pill pill-wip">🔧 1 On Testing</span>
+              <span class="expand-icon" id="experience-arrow">▼</span>
+            </div>
+          </div>
+        </div>
+        <div class="pod-detail" id="experience-detail">
+          <div class="pod-detail-inner">
+            <div class="detail-grid">
+              <div class="detail-col">
+                <div class="detail-heading">✅ On Production</div>
+                <div class="update-item"><div class="update-dot dot-green"></div><div><strong>Manual Payment Flow — New Plan Categories</strong> — Payment modal now shows all plan categories. Previously only YE plans were visible. Members can now pay for any plan type directly.</div></div>
+                <div class="update-item"><div class="update-dot dot-green"></div><div><strong>Bot Request Filter</strong> — If a request is detected as a bot (based on user-agent), it is redirected to an internal page. No campaign processing or attendance issues triggered by bots.</div></div>
+                <div class="update-item"><div class="update-dot dot-green"></div><div><strong>Admin Controls for Outside Screen</strong> — Admin can now configure all session screen controls from one place in the admin panel.</div></div>
+                <div class="update-item"><div class="update-dot dot-green"></div><div><strong>Attendance Tracker Emoji</strong> — Date range based attendance tracker emoji configuration is now live.</div></div>
+                <div class="update-item"><div class="update-dot dot-green"></div><div><strong>Email Campaigns Release</strong> — Email campaigns and single-send APIs released. Retries and delays added to handle AWS SES rate limiting.</div></div>
+                <div class="update-item"><div class="update-dot dot-green"></div><div><strong>Email Capability on Template & Campaign Manager</strong> — Full email capability added to the template and campaign manager tool.</div></div>
+                <div class="update-item"><div class="update-dot dot-green"></div><div><strong>Tech Fixes</strong> — Link redirection for MoA INT members, bug fixes for SE and MoA outside session attendance, gift days added for corporate users (CBI and VM).</div></div>
+                <div class="detail-heading" style="margin-top:14px;">🔧 On Testing</div>
+                <div class="update-item"><div class="update-dot dot-orange"></div><div><strong>Paid International User Onboarding — Timezone Capture</strong> — International members' timezone is now captured based on their location, with an option to manually change it.</div></div>
+              </div>
+              <div class="detail-col">
+                <div class="detail-heading">🎯 Support Team Guide</div>
+                <div class="query-card">
+                  <div class="query-q"><span class="q-icon">Q</span> Member says they can't find their plan in the payment modal</div>
+                  <div class="query-a"><strong>Answer:</strong> The payment modal now shows all plan categories — not just YE plans. Ask the member to refresh and try again. If they still can't see their plan, escalate with the plan name and member number.</div>
+                </div>
+                <div class="query-card">
+                  <div class="query-q"><span class="q-icon">Q</span> International member says their session timings are incorrect</div>
+                  <div class="query-a"><strong>Answer:</strong> Timezone capture for international members is currently On Testing. Until it is fully live, the member can manually update their timezone in their profile settings. Apologise for the inconvenience.</div>
+                </div>
+                <div class="query-card">
+                  <div class="query-q"><span class="q-icon">Q</span> Member says their attendance is not being tracked correctly</div>
+                  <div class="query-a"><strong>Answer:</strong> Bug fixes for outside-session attendance have been deployed. Ask the member for the specific session date and time and escalate with those details so the tech team can verify the fix covered their case.</div>
+                </div>
+                <div class="query-card">
+                  <div class="query-q"><span class="q-icon">Q</span> Corporate member (CBI/VM) asks about missing gift days on their account</div>
+                  <div class="query-a"><strong>Answer:</strong> Gift days for corporate users (CBI and VM) have been added this sprint. If days are still missing, collect their account details and escalate to the ops team to manually verify.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── BEETU POD ── -->
+      <div class="pod-block" data-pod="beetu" id="beetu-pod">
+        <div class="pod-top" onclick="togglePod('beetu-detail','beetu-arrow')">
+          <div class="pod-color-bar bar-beetu"></div>
+          <div class="pod-top-main">
+            <div class="pod-top-left">
+              <span class="pod-emoji">🤖</span>
+              <div>
+                <div class="pod-title">Beetu Pod</div>
+                <div class="pod-subtitle">2:00 PM – 2:45 PM &nbsp;·&nbsp; AI coach automated replies</div>
+              </div>
+            </div>
+            <div class="pod-top-right">
+              <span class="status-pill pill-done">✅ 3 Live in Production</span>
+              <span class="status-pill pill-wip">🔧 3 Live in Staging</span>
+              <span class="expand-icon" id="beetu-arrow">▼</span>
+            </div>
+          </div>
+        </div>
+        <div class="pod-detail" id="beetu-detail">
+          <div class="pod-detail-inner">
+
+            <!-- STATS BAR -->
+            <div class="stats-bar">
+              <div class="stat-item"><div class="stat-value">88.8%</div><div class="stat-label">New Paid Response Rate</div></div>
+              <div class="stat-item"><div class="stat-value">~1,807</div><div class="stat-label">Daily Answers (was 57)</div></div>
+              <div class="stat-item"><div class="stat-value">98.5%</div><div class="stat-label">Free User Accuracy</div></div>
+              <div class="stat-item"><div class="stat-value">100%</div><div class="stat-label">Uptime</div></div>
+            </div>
+
+            <!-- WHAT CHANGED -->
+            <div class="detail-grid">
+              <div class="detail-col">
+                <div class="detail-heading">✅ Live in Production</div>
+                <div class="update-item">
+                  <div class="update-dot dot-green"></div>
+                  <div><strong>Link Access for Old Paid Users</strong> — Old paid users can now get session links by typing "link". Answer rate jumped from 0.3% → 10.8%, daily answers ~57 → ~1,807.</div>
+                </div>
+                <div class="update-item">
+                  <div class="update-dot dot-green"></div>
+                  <div><strong>Nutrition Analysis Phase 3</strong> — Beetu now gives macro scoring (protein, carbs, fat, fiber), food vs non-food image validation, Indian-localized recommendations, allergy awareness (dairy etc.), and rate limiting (3/hr, 12/day).</div>
+                </div>
+                <div class="update-item">
+                  <div class="update-dot dot-green"></div>
+                  <div><strong>Admin Panel: India vs NRI Filtering</strong> — Teams can now filter users by India vs NRI for better analysis and QC.</div>
+                </div>
+
+                <div class="detail-heading" style="margin-top:14px;">🔧 Live in Staging (Coming Soon)</div>
+                <div class="update-item">
+                  <div class="update-dot dot-orange"></div>
+                  <div><strong>Easier Payment Confirmation</strong> — For members who paid using a different number. Beetu checks registered number → asks for confirmation or screenshot → escalates to support if still not found.</div>
+                </div>
+                <div class="update-item">
+                  <div class="update-dot dot-orange"></div>
+                  <div><strong>Smarter Payment Screenshot Handling</strong> — Beetu can now identify payment vs non-payment screenshots, improving verification accuracy and reducing manual support.</div>
+                </div>
+                <div class="update-item">
+                  <div class="update-dot dot-orange"></div>
+                  <div><strong>Resource Access for Pending Free Challenge Users</strong> — Pending users can now ask Beetu for PDFs, challenge materials, and resources directly.</div>
+                </div>
+              </div>
+
+              <div class="detail-col">
+                <div class="detail-heading">📊 Key Metrics (Apr 6–12)</div>
+                <div class="update-item">
+                  <div class="update-dot dot-green"></div>
+                  <div><strong>Free Users:</strong> 37,172 incoming → 27,578 responded (74.2% response rate, 98.5% accuracy)</div>
+                </div>
+                <div class="update-item">
+                  <div class="update-dot dot-green"></div>
+                  <div><strong>New Paid Users:</strong> 32,021 incoming → 27,737 responded (88.8% response rate, 96.8% accuracy)</div>
+                </div>
+                <div class="update-item">
+                  <div class="update-dot dot-green"></div>
+                  <div><strong>Tech Health:</strong> Uptime 100%, Latency 16s (p90) / 23s (p99), Errors 0%</div>
+                </div>
+                <div class="update-item">
+                  <div class="update-dot dot-green"></div>
+                  <div><strong>Beetu Bot share:</strong> 0.26% of all messages (105,730 messages). WATI Bot handles 75% of total volume.</div>
+                </div>
+                <div class="update-item">
+                  <div class="update-dot dot-green"></div>
+                  <div><strong>Open Points from Last Sprint:</strong> All Nutrition Analysis Agent feedback — Implemented ✓</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SUPPORT GUIDE -->
+            <div class="support-guide">
+              <div class="support-guide-title">🎯 Support Team Guide — How to Answer Member Queries</div>
+
+              <div class="query-card">
+                <div class="query-q"><span class="q-icon">Q</span> Member says they paid but Beetu is not recognising their payment</div>
+                <div class="query-a"><strong>Answer:</strong> Beetu first checks the registered mobile number. If payment was done from a different number, Beetu will ask the member to confirm or share a payment screenshot. If still not resolved, it escalates to the support team automatically. (Feature is in Staging — coming soon to production.)</div>
+              </div>
+
+              <div class="query-card">
+                <div class="query-q"><span class="q-icon">Q</span> Old paid member says they can't get session link from Beetu</div>
+                <div class="query-a"><strong>Answer:</strong> This is now fixed! Old paid users can type "link" and Beetu will send them the session link directly. If it's not working, ask them to try again — and escalate if the issue persists.</div>
+              </div>
+
+              <div class="query-card">
+                <div class="query-q"><span class="q-icon">Q</span> Member asks if Beetu can analyse their food photo</div>
+                <div class="query-a"><strong>Answer:</strong> Yes! Members can share a food photo with Beetu and get macro scores — protein, carbs, fat, fiber. Beetu also gives Indian-localized suggestions and is allergy-aware (e.g., will not suggest dairy to a lactose-intolerant user). Limit: 3 analyses/hour, 12/day.</div>
+              </div>
+
+              <div class="query-card">
+                <div class="query-q"><span class="q-icon">Q</span> Pending member says they can't access Free Challenge resources</div>
+                <div class="query-a"><strong>Answer:</strong> Pending users enrolled in a Free Challenge can now ask Beetu for PDFs and challenge materials directly. This is coming soon (currently in Staging). Until then, share the resources manually.</div>
+              </div>
+
+              <div class="query-card">
+                <div class="query-q"><span class="q-icon">Q</span> Member says Beetu gave them a response mentioning a link but didn't share it</div>
+                <div class="query-a"><strong>Answer:</strong> This was a known LLM output error — only 1 such instance was recorded in the last sprint. Ask the member to rephrase and try again, or share the link manually from your end.</div>
+              </div>
+            </div>
+
+            <!-- SLIDES EMBED -->
+            <div class="slides-section">
+              <button class="slides-toggle-btn" onclick="toggleSlides('beetu-slides', this)">📊 View Full Slides ▼</button>
+              <div class="slides-embed" id="beetu-slides" style="display:none;">
+                <iframe src="/ppts/Copy%20of%20Beetu%20Demo%20%2814th%20April%29.pdf"></iframe>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ── CRM POD ── -->
+      <div class="pod-block" data-pod="crm" id="crm-pod">
+        <div class="pod-top" onclick="togglePod('crm-detail','crm-arrow')">
+          <div class="pod-color-bar bar-crm"></div>
+          <div class="pod-top-main">
+            <div class="pod-top-left">
+              <span class="pod-emoji">💬</span>
+              <div>
+                <div class="pod-title">CRM Pod</div>
+                <div class="pod-subtitle">2:45 PM – 3:30 PM &nbsp;·&nbsp; Member relationship & admin tooling</div>
+              </div>
+            </div>
+            <div class="pod-top-right">
+              <span class="status-pill pill-done">✅ Live</span>
+              <span class="status-pill pill-pending">🔜 5 Coming</span>
+              <span class="expand-icon" id="crm-arrow">▼</span>
+            </div>
+          </div>
+        </div>
+        <div class="pod-detail" id="crm-detail">
+          <div class="pod-detail-inner">
+            <div class="detail-grid">
+              <div class="detail-col">
+                <div class="detail-heading">📊 Key Metrics — Sprint 6</div>
+                <div class="update-item"><div class="update-dot dot-green"></div><div><strong>% Chats on CRM:</strong> 99.97% (↑ +0.01% vs last sprint)</div></div>
+                <div class="update-item"><div class="update-dot dot-green"></div><div><strong>Peak % of Chats:</strong> 100% (stable)</div></div>
+                <div class="update-item"><div class="update-dot dot-green"></div><div><strong>Keyword Responses [CM]:</strong> 73,82,507 (~89%) (↓ -3.33% vs last sprint)</div></div>
+                <div class="update-item"><div class="update-dot dot-green"></div><div><strong>Automated Sessions:</strong> 110 (↑ +378% vs last sprint)</div></div>
+                <div class="update-item"><div class="update-dot dot-blue"></div><div><strong>Tool split:</strong> WATI 6.45% &nbsp;·&nbsp; CRM 3.45% &nbsp;·&nbsp; Beetu 1.27%</div></div>
+              </div>
+              <div class="detail-col">
+                <div class="detail-heading">🔜 Coming Next Sprint</div>
+                <div class="coming-grid">
+                  <span class="coming-tag">WATI Server Reassignment (Single & Bulk)</span>
+                  <span class="coming-tag">Quick Reply Categories</span>
+                  <span class="coming-tag">Improved Plan Visibility</span>
+                  <span class="coming-tag">Forms Phase 2 — Member Info Panel</span>
+                  <span class="coming-tag">Free Journey Flow Validation</span>
+                </div>
+                <div class="detail-heading" style="margin-top:14px;">🎯 Support Team Guide</div>
+                <div class="query-card" style="margin-top:8px;">
+                  <div class="query-q"><span class="q-icon">Q</span> Member says they aren't getting responses on WhatsApp</div>
+                  <div class="query-a"><strong>Answer:</strong> CRM is handling 99.97% of all chats this sprint. If a member isn't getting responses, check their number is correctly registered and hasn't blocked Habuild's WhatsApp. Escalate if the issue persists.</div>
+                </div>
+                <div class="query-card">
+                  <div class="query-q"><span class="q-icon">Q</span> Member asks about quick replies or better options in the app chat</div>
+                  <div class="query-a"><strong>Answer:</strong> Quick reply categories are coming in the next sprint. Let the member know this improvement is on the way and we'll have a better chat experience soon.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── GROWTH POD ── -->
+      <div class="pod-block" data-pod="growth" id="growth-pod">
+        <div class="pod-top" onclick="togglePod('growth-detail','growth-arrow')">
+          <div class="pod-color-bar bar-growth"></div>
+          <div class="pod-top-main">
+            <div class="pod-top-left">
+              <span class="pod-emoji">🌱</span>
+              <div>
+                <div class="pod-title">Growth Pod</div>
+                <div class="pod-subtitle">3:30 PM – 4:15 PM &nbsp;·&nbsp; User acquisition & retention</div>
+              </div>
+            </div>
+            <div class="pod-top-right">
+              <span class="status-pill pill-done">✅ 9 Deployed</span>
+              <span class="status-pill pill-wip">🔧 4 In Progress</span>
+              <span class="expand-icon" id="growth-arrow">▼</span>
+            </div>
+          </div>
+        </div>
+        <div class="pod-detail" id="growth-detail">
+          <div class="pod-detail-inner">
+            <div class="detail-grid">
+              <div class="detail-col">
+                <div class="detail-heading">✅ Deployed This Sprint</div>
+                <div class="update-item"><div class="update-dot dot-green"></div><div><strong>Referral Flow v2</strong> — Existing members can now refer friends using a unique referral link. Referred member gets ₹200 discount, referrer gets ₹300 wallet credit on successful payment.</div></div>
+                <div class="update-item"><div class="update-dot dot-green"></div><div><strong>Lapsed Member Win-Back Campaign</strong> — Members inactive for 30+ days get targeted WhatsApp messages with special re-joining offer. First campaign sent to 12,000 members — 8.4% conversion.</div></div>
+                <div class="detail-heading" style="margin-top:14px;">🔧 In Progress</div>
+                <div class="update-item"><div class="update-dot dot-orange"></div><div><strong>Gifting Feature</strong> — Member can gift a Habuild subscription to a friend. Payment flow + automated activation in progress.</div></div>
+                <div class="update-item"><div class="update-dot dot-orange"></div><div><strong>Appsflyer Marketing Attribution</strong> — Tracking which ad campaigns and channels bring the most paid members.</div></div>
+              </div>
+              <div class="detail-col">
+                <div class="detail-heading">🔜 Coming Next Sprint</div>
+                <div class="coming-grid">
+                  <span class="coming-tag">Referral Leaderboard</span>
+                  <span class="coming-tag">Bulk Gifting for Corporates</span>
+                  <span class="coming-tag">Re-engagement Email Drips</span>
+                  <span class="coming-tag">Trial Membership (3-day)</span>
+                </div>
+                <div class="detail-heading" style="margin-top:14px;">📊 Key Metrics</div>
+                <div class="update-item"><div class="update-dot dot-green"></div><div>Win-back campaign: 8.4% conversion on 12K lapsed members</div></div>
+                <div class="update-item"><div class="update-dot dot-green"></div><div>Referral v2: 340 successful referrals in first 7 days</div></div>
+              </div>
+            </div>
+            <div class="support-guide">
+              <div class="support-guide-title">🎯 Support Team Guide</div>
+              <div class="query-card">
+                <div class="query-q"><span class="q-icon">Q</span> Member says their referral discount was not applied at checkout</div>
+                <div class="query-a"><strong>Answer:</strong> The referral discount (₹200) is applied automatically when the referred member uses the referral link to reach the payment page. If not applied, ask them to use the link again. If the issue persists, collect both members' numbers and escalate.</div>
+              </div>
+              <div class="query-card">
+                <div class="query-q"><span class="q-icon">Q</span> Member asks when the gifting feature will be available</div>
+                <div class="query-a"><strong>Answer:</strong> The gifting feature is currently in development and will be available in an upcoming release. No confirmed date yet — do not commit to a timeline.</div>
+              </div>
+              <div class="query-card">
+                <div class="query-q"><span class="q-icon">Q</span> Lapsed member says they received a re-joining offer — how do they use it?</div>
+                <div class="query-a"><strong>Answer:</strong> The re-joining offer is sent via WhatsApp and contains a direct payment link with the discounted price. The member should click the link and complete payment. The offer is time-limited — guide them to act quickly.</div>
+              </div>
+            </div>
+
+            <!-- ── HABUILD MEETUP SUB-SECTION ── -->
+            <div style="margin-top:24px; border-top:2px solid #e8ecf0; padding-top:20px;">
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+                <span style="font-size:20px;">🤝</span>
+                <span style="font-size:15px;font-weight:800;color:#1a1a2e;">Habuild Meetup — Offline Platform</span>
+                <span style="background:#ECFDF5;color:#065F46;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;">Sprint 6 · Apr 1–14</span>
+              </div>
+              <div class="detail-grid">
+                <div class="detail-col">
+                  <div class="detail-heading">✅ Deployed This Sprint</div>
+                  <div class="update-item"><div class="update-dot dot-green"></div><div><strong>Celebration Animation Fixed</strong> — Confirmation screen now correctly shows the celebration animation when a user completes sign-up.</div></div>
+                  <div class="update-item"><div class="update-dot dot-green"></div><div><strong>Full UI Polish</strong> — Complete interface refresh across the entire registration flow: landing page, OTP, pincode, location selection, and confirmation screen.</div></div>
+                  <div class="update-item"><div class="update-dot dot-green"></div><div><strong>CSV Export for Admins</strong> — Admins can now export the full user list and location data as a CSV file in one click.</div></div>
+                  <div class="update-item"><div class="update-dot dot-green"></div><div><strong>Inline Location Approval</strong> — Approve or reject locations directly from the admin table — no need to open each entry individually.</div></div>
+                  <div class="update-item"><div class="update-dot dot-green"></div><div><strong>WhatsApp Templates Refreshed</strong> — All 10 WhatsApp notification templates updated with new content.</div></div>
+                  <div class="update-item"><div class="update-dot dot-green"></div><div><strong>Template Management Page</strong> — New admin page to manage WhatsApp templates without a code change (will be fully active in Sprint 7).</div></div>
+                  <div class="update-item"><div class="update-dot dot-green"></div><div><strong>Multi-Product Foundation Laid</strong> — Technical groundwork complete to run multiple products (Habuild Meetup, MDNIY, etc.) from one platform — each with its own branding, WhatsApp messages, and event types.</div></div>
+                </div>
+                <div class="detail-col">
+                  <div class="detail-heading">🔜 Coming in Sprint 7 (Apr 15–28)</div>
+                  <div class="update-item"><div class="update-dot dot-orange"></div><div><strong>Full Multi-Product Setup Goes Live</strong> — Admins will be able to create and manage separate event categories entirely from the portal — no code changes needed.</div></div>
+                  <div class="update-item"><div class="update-dot dot-orange"></div><div><strong>User Data Capture Tool</strong> — Richer metadata collection from users: pincode, address, and other details. This is the foundation for smarter targeting and outreach.</div></div>
+                  <div class="detail-heading" style="margin-top:14px;">🎯 Support Team Guide</div>
+                  <div class="query-card" style="margin-top:8px;">
+                    <div class="query-q"><span class="q-icon">Q</span> User asks why they didn't see the celebration after signing up</div>
+                    <div class="query-a"><strong>Answer:</strong> This was a bug that has been fixed in Sprint 6. The celebration animation now shows correctly on the confirmation screen after successful sign-up. Ask them to try again — if still not showing, collect their details and escalate.</div>
+                  </div>
+                  <div class="query-card">
+                    <div class="query-q"><span class="q-icon">Q</span> User asks when their location request will be approved</div>
+                    <div class="query-a"><strong>Answer:</strong> Location requests are reviewed by the admin team and can now be approved or rejected directly from the admin dashboard. If their request is pending, assure them it will be reviewed shortly and they'll receive a WhatsApp notification once processed.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ── PLATFORM POD ── -->
+      <div class="pod-block" data-pod="platform" id="platform-pod">
+        <div class="pod-top" onclick="togglePod('platform-detail','platform-arrow')">
+          <div class="pod-color-bar bar-platform"></div>
+          <div class="pod-top-main">
+            <div class="pod-top-left">
+              <span class="pod-emoji">🔗</span>
+              <div>
+                <div class="pod-title">Platform & Link Pod</div>
+                <div class="pod-subtitle">4:15 PM – 4:45 PM &nbsp;·&nbsp; Session links, billing & subscriptions</div>
+              </div>
+            </div>
+            <div class="pod-top-right">
+              <span class="status-pill pill-empty">📋 No slides yet</span>
+              <span class="expand-icon" id="platform-arrow">▼</span>
+            </div>
+          </div>
+        </div>
+        <div class="pod-detail" id="platform-detail">
+          <div class="pod-detail-inner">
+            <div class="empty-pod" style="text-align:center;padding:32px 16px;">
+              <div style="font-size:28px;margin-bottom:8px;">📋</div>
+              <div style="font-size:14px;font-weight:600;color:#777;">No updates uploaded for this sprint</div>
+              <div style="font-size:12px;color:#bbb;margin-top:6px;">Slides will appear here once admin uploads them in the Content tab</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── INSIGHTS POD ── -->
+      <div class="pod-block" data-pod="insights" id="insights-pod">
+        <div class="pod-top" onclick="togglePod('insights-detail','insights-arrow')">
+          <div class="pod-color-bar bar-insights"></div>
+          <div class="pod-top-main">
+            <div class="pod-top-left">
+              <span class="pod-emoji">🔍</span>
+              <div>
+                <div class="pod-title">Insights Pod</div>
+                <div class="pod-subtitle">4:45 PM – 5:30 PM &nbsp;·&nbsp; Business intelligence & analytics</div>
+              </div>
+            </div>
+            <div class="pod-top-right">
+              <span class="status-pill pill-empty">📋 No slides yet</span>
+              <span class="expand-icon" id="insights-arrow">▼</span>
+            </div>
+          </div>
+        </div>
+        <div class="pod-detail" id="insights-detail">
+          <div class="pod-detail-inner">
+            <div class="empty-pod" style="text-align:center;padding:32px 16px;">
+              <div style="font-size:28px;margin-bottom:8px;">📋</div>
+              <div style="font-size:14px;font-weight:600;color:#777;">No updates uploaded for this sprint</div>
+              <div style="font-size:12px;color:#bbb;margin-top:6px;">Slides will appear here once admin uploads them in the Content tab</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── DESIGN POD ── -->
+      <div class="pod-block" data-pod="design" id="design-pod">
+        <div class="pod-top" onclick="togglePod('design-detail','design-arrow')">
+          <div class="pod-color-bar bar-design"></div>
+          <div class="pod-top-main">
+            <div class="pod-top-left">
+              <span class="pod-emoji">🎨</span>
+              <div>
+                <div class="pod-title">Design Pod</div>
+                <div class="pod-subtitle">5:30 PM – 6:15 PM &nbsp;·&nbsp; UI/UX & visual design</div>
+              </div>
+            </div>
+            <div class="pod-top-right">
+              <span class="status-pill pill-empty">📋 No slides yet</span>
+              <span class="expand-icon" id="design-arrow">▼</span>
+            </div>
+          </div>
+        </div>
+        <div class="pod-detail" id="design-detail">
+          <div class="pod-detail-inner">
+            <div class="empty-pod" style="text-align:center;padding:32px 16px;">
+              <div style="font-size:28px;margin-bottom:8px;">📋</div>
+              <div style="font-size:14px;font-weight:600;color:#777;">No updates uploaded for this sprint</div>
+              <div style="font-size:12px;color:#bbb;margin-top:6px;">Slides will appear here once admin uploads them in the Content tab</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── DAYZERO POD ── -->
+      <div class="pod-block" data-pod="dayzero" id="dayzero-pod">
+        <div class="pod-top" onclick="togglePod('dayzero-detail','dayzero-arrow')">
+          <div class="pod-color-bar bar-dayzero"></div>
+          <div class="pod-top-main">
+            <div class="pod-top-left">
+              <span class="pod-emoji">⚡</span>
+              <div>
+                <div class="pod-title">Dayzero Pod</div>
+                <div class="pod-subtitle">6:00 PM – 6:50 PM &nbsp;·&nbsp; New member onboarding & first-week experience</div>
+              </div>
+            </div>
+            <div class="pod-top-right">
+              <span class="status-pill pill-empty">📋 No slides yet</span>
+              <span class="expand-icon" id="dayzero-arrow">▼</span>
+            </div>
+          </div>
+        </div>
+        <div class="pod-detail" id="dayzero-detail">
+          <div class="pod-detail-inner">
+            <div class="empty-pod" style="text-align:center;padding:32px 16px;">
+              <div style="font-size:28px;margin-bottom:8px;">📋</div>
+              <div style="font-size:14px;font-weight:600;color:#777;">No updates uploaded for this sprint</div>
+              <div style="font-size:12px;color:#bbb;margin-top:6px;">Slides will appear here once admin uploads them in the Content tab</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /pods-list -->
+
+    <!-- MASTER FAQ -->
+    <div class="faq-section" id="faq-section-mobile" data-faq-pod="mobile">
+      <div class="faq-section-title">❓ Master FAQ — Mobile & TV Pod (April 14)</div>
+
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          <span><span class="faq-pod-tag" style="background:#E3F2FD;color:#1565C0;">📱 Mobile</span>Is the Walk App available to download?</span>
+          <span class="faq-arrow">▼</span>
+        </div>
+        <div class="faq-a">Yes! The Walk App is now live on Google Play Store. Members can search "Habuild Walk" and download it directly. It is a standalone app separate from the main Habuild app.</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          <span><span class="faq-pod-tag" style="background:#E3F2FD;color:#1565C0;">📱 Mobile</span>My app is crashing when I download posters on Android — is this a known issue?</span>
+          <span class="faq-arrow">▼</span>
+        </div>
+        <div class="faq-a">Yes, this was a known bug and it has been fixed! Please ask the member to update their Habuild App from the Play Store. After updating, poster downloads should work without any crash.</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          <span><span class="faq-pod-tag" style="background:#E3F2FD;color:#1565C0;">📱 Mobile</span>I am an international member and my session timings are wrong</span>
+          <span class="faq-arrow">▼</span>
+        </div>
+        <div class="faq-a">We are aware of this timezone issue and our backend team is actively fixing it. In the meantime, please refer to session timings on the Habuild website. We apologise for the inconvenience and the fix will be live soon.</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          <span><span class="faq-pod-tag" style="background:#E3F2FD;color:#1565C0;">📱 Mobile</span>How do I log in to the TV App?</span>
+          <span class="faq-arrow">▼</span>
+        </div>
+        <div class="faq-a">QR login for the TV App is currently being developed and will be available soon — members will be able to scan a QR code to log in instantly. For now, use your regular Habuild email and password on the TV App login screen.</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          <span><span class="faq-pod-tag" style="background:#E3F2FD;color:#1565C0;">📱 Mobile</span>The app was not showing content on my phone — it said device is compromised</span>
+          <span class="faq-arrow">▼</span>
+        </div>
+        <div class="faq-a">We have removed this restriction. Please update your Habuild App to the latest version and all content will be accessible. The jailbroken/compromised device check has been removed from the YE App.</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          <span><span class="faq-pod-tag" style="background:#E3F2FD;color:#1565C0;">📱 Mobile</span>When will the Referral and Gifting feature be available?</span>
+          <span class="faq-arrow">▼</span>
+        </div>
+        <div class="faq-a">The Referral & Gifting Flow is planned for an upcoming sprint. No exact date yet — we will update the team as soon as it is closer to launch. Do not commit to a timeline with members.</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          <span><span class="faq-pod-tag" style="background:#E3F2FD;color:#1565C0;">📱 Mobile</span>Will there be support for other challenges like Strong Everyday?</span>
+          <span class="faq-arrow">▼</span>
+        </div>
+        <div class="faq-a">Yes! Support for additional challenges including "Strong Everyday" and "Yoga Everyday Hindi" is coming in the next sprint. The app will be able to handle multiple challenge types soon.</div>
+      </div>
+
+    </div><!-- /faq-section mobile -->
+
+    <!-- FAQs for pods without PPT yet -->
+    <div class="faq-section" id="faq-section-techpix" data-faq-pod="growth-techpix" style="display:none;">
+      <div class="faq-section-title">❓ FAQs — Growth x Techpix</div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span><span class="faq-pod-tag" style="background:#EEF2FF;color:#4338CA;">🤝 Techpix</span>How do I find an offline meetup near me?</span><span class="faq-arrow">▼</span></div><div class="faq-a">Contact support with your city. The team will check the upcoming offline meetup schedule and share the RSVP link. If no meetup is planned, your interest will be noted for future events.</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span><span class="faq-pod-tag" style="background:#EEF2FF;color:#4338CA;">🤝 Techpix</span>My referral reward has not been credited after 48 hours</span><span class="faq-arrow">▼</span></div><div class="faq-a">Referral rewards are credited within 48 hours of the referred member completing payment. If it has been longer, please share the referral code and both phone numbers (your number + referred member's number) so the team can investigate.</div></div>
+    </div>
+
+    <div class="faq-section" id="faq-section-experience" data-faq-pod="experience" style="display:none;">
+      <div class="faq-section-title">❓ FAQs — Experience Pod</div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span><span class="faq-pod-tag" style="background:#FCE4EC;color:#880E4F;">🫂 Experience</span>Why am I getting messages in Hindi now?</span><span class="faq-arrow">▼</span></div><div class="faq-a">Habuild now sends messages, reminders, and notifications in your preferred language. If your account is set to Hindi, you'll receive communications in Hindi. To change, contact support with your preferred language preference.</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span><span class="faq-pod-tag" style="background:#FCE4EC;color:#880E4F;">🫂 Experience</span>After my session, the app opened YouTube — is this a bug?</span><span class="faq-arrow">▼</span></div><div class="faq-a">No, this is intentional. After completing a session, the app now redirects to the YouTube App for a better viewing experience. This is a design improvement, not a bug.</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span><span class="faq-pod-tag" style="background:#FCE4EC;color:#880E4F;">🫂 Experience</span>I am not receiving session reminders on WhatsApp</span><span class="faq-arrow">▼</span></div><div class="faq-a">Reminders are sent automatically. Check: (1) your WhatsApp number is updated on profile, (2) active subscription, (3) haven't blocked Habuild's number. If all correct, contact support.</div></div>
+    </div>
+
+    <div class="faq-section" id="faq-section-beetu" data-faq-pod="beetu" style="display:none;">
+      <div class="faq-section-title">❓ FAQs — Beetu Pod</div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span><span class="faq-pod-tag" style="background:#E8F5E9;color:#1B5E20;">🤖 Beetu</span>I paid but Beetu says I am not a paid member</span><span class="faq-arrow">▼</span></div><div class="faq-a">Beetu checks the registered mobile number. If payment was done from a different number, Beetu will ask for a payment screenshot. If not resolved, Beetu will escalate to the support team automatically. You can also contact support directly with your payment confirmation.</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span><span class="faq-pod-tag" style="background:#E8F5E9;color:#1B5E20;">🤖 Beetu</span>I typed "link" to Beetu but didn't get a response</span><span class="faq-arrow">▼</span></div><div class="faq-a">Old paid users can now type "link" and Beetu will send the session link directly. If it's not working, try again or contact support. Session links are refreshed every 12 hours.</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span><span class="faq-pod-tag" style="background:#E8F5E9;color:#1B5E20;">🤖 Beetu</span>Can Beetu analyse my food photo?</span><span class="faq-arrow">▼</span></div><div class="faq-a">Yes! Share a food photo with Beetu and get macro scores — protein, carbs, fat, and fiber. Beetu gives Indian-localised suggestions and is allergy-aware. Limit: 3 analyses/hour, 12/day.</div></div>
+    </div>
+
+    <div class="faq-section" id="faq-section-crm" data-faq-pod="crm" style="display:none;">
+      <div class="faq-section-title">❓ FAQs — CRM Pod</div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span><span class="faq-pod-tag" style="background:#F3E8FF;color:#6B21A8;">💬 CRM</span>When will my subscription expire?</span><span class="faq-arrow">▼</span></div><div class="faq-a">You can check your subscription end date in the Habuild app under Profile → Subscription. The support team can also look it up for you. You'll soon receive WhatsApp reminders as your renewal date approaches.</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span><span class="faq-pod-tag" style="background:#F3E8FF;color:#6B21A8;">💬 CRM</span>I didn't get a renewal reminder and my subscription lapsed</span><span class="faq-arrow">▼</span></div><div class="faq-a">Automated renewal reminders are being rolled out. For now, we apologise for any missed reminders. Please share your renewal link and we can help you re-activate at the current rate.</div></div>
+    </div>
+
+    <div class="faq-section" id="faq-section-growth" data-faq-pod="growth" style="display:none;">
+      <div class="faq-section-title">❓ FAQs — Growth Pod</div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span><span class="faq-pod-tag" style="background:#E8F8F0;color:#166534;">🌱 Growth</span>How does the referral programme work?</span><span class="faq-arrow">▼</span></div><div class="faq-a">Share your unique referral link with friends. When they complete payment using your link, they get ₹200 off and you get ₹300 wallet credit. Your referral link is available in the Habuild app under Profile → Refer a Friend.</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span><span class="faq-pod-tag" style="background:#E8F8F0;color:#166534;">🌱 Growth</span>My referral discount was not applied at checkout</span><span class="faq-arrow">▼</span></div><div class="faq-a">The ₹200 referral discount is automatically applied when your friend pays using the referral link. Ask them to use the link again. If the issue persists, share both phone numbers (yours + friend's) and we'll apply the discount manually.</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span><span class="faq-pod-tag" style="background:#E8F8F0;color:#166534;">🌱 Growth</span>I received a special re-joining offer — is it genuine?</span><span class="faq-arrow">▼</span></div><div class="faq-a">Yes, if you received a WhatsApp message from Habuild's official number with a re-joining offer, it is genuine. The offer includes a discounted price and expires within a limited time — click the payment link in the message to avail it.</div></div>
+    </div>
+
+    <div class="faq-section" id="faq-section-platform" data-faq-pod="platform" style="display:none;">
+      <div class="faq-section-title">❓ FAQs — Platform & Link Pod</div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span><span class="faq-pod-tag" style="background:#E0F7FA;color:#006064;">🔗 Platform</span>My session link is not working or says it has expired</span><span class="faq-arrow">▼</span></div><div class="faq-a">Session links are now refreshed every 12 hours automatically. Type "link" to Beetu again to get the latest link. If still not working, contact support — we'll send you a fresh link directly.</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span><span class="faq-pod-tag" style="background:#E0F7FA;color:#006064;">🔗 Platform</span>Can I pause my subscription for a few weeks?</span><span class="faq-arrow">▼</span></div><div class="faq-a">Yes! You can now pause your subscription for up to 30 days. Contact support with your reason (travel, medical, etc.) and the requested pause dates. The team will process it within 24 hours.</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span><span class="faq-pod-tag" style="background:#E0F7FA;color:#006064;">🔗 Platform</span>I renewed early and lost some days from my old plan</span><span class="faq-arrow">▼</span></div><div class="faq-a">This was a bug that has now been fixed. If you were affected (renewed before the fix), contact support with your renewal date and phone number — we'll manually credit back the lost days.</div></div>
+    </div>
+
+    <div class="faq-section" id="faq-section-insights" data-faq-pod="insights" style="display:none;">
+      <div class="faq-section-title">❓ FAQs — Insights Pod</div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span><span class="faq-pod-tag" style="background:#FFF0F0;color:#7F1D1D;">🔍 Insights</span>My attendance is showing incorrectly in the app</span><span class="faq-arrow">▼</span></div><div class="faq-a">Attendance data syncs every 24 hours. If a recent session is missing, please wait for the next sync cycle. If the issue persists for more than 2 days, contact support with the specific date and session details.</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span><span class="faq-pod-tag" style="background:#FFF0F0;color:#7F1D1D;">🔍 Insights</span>Can I see my personal progress report?</span><span class="faq-arrow">▼</span></div><div class="faq-a">Your attendance, streak, and session history are visible in the app under Profile → My Progress. A more detailed analytics view (with health score and engagement trends) is coming soon.</div></div>
+    </div>
+
+    <div class="faq-section" id="faq-section-design" data-faq-pod="design" style="display:none;">
+      <div class="faq-section-title">❓ FAQs — Design Pod</div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span><span class="faq-pod-tag" style="background:#FFF3E0;color:#7C2D12;">🎨 Design</span>How do I enable dark mode on the Habuild app?</span><span class="faq-arrow">▼</span></div><div class="faq-a">Go to Profile → Settings → Display → Dark Mode. If the option is not visible, update your app to the latest version from the Play Store or App Store.</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span><span class="faq-pod-tag" style="background:#FFF3E0;color:#7C2D12;">🎨 Design</span>Where can I find motivational posters to share?</span><span class="faq-arrow">▼</span></div><div class="faq-a">Posters are available in the app (look for Posters or Community section). 12 new designs have been added in Hindi and English. Download and share on WhatsApp. If poster download is crashing on Android, please update the app — this bug has been fixed.</div></div>
+    </div>
+
+    <div class="faq-section" id="faq-section-dayzero" data-faq-pod="dayzero" style="display:none;">
+      <div class="faq-section-title">❓ FAQs — Dayzero Pod</div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span><span class="faq-pod-tag" style="background:#E8EAED;color:#1F2937;">⚡ Dayzero</span>I just joined Habuild but never got a welcome message</span><span class="faq-arrow">▼</span></div><div class="faq-a">A welcome message should arrive on WhatsApp within a few minutes of joining. Check that your WhatsApp number is correct on your profile. If you still haven't received it, contact support and we'll send the welcome guide manually.</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span><span class="faq-pod-tag" style="background:#E8EAED;color:#1F2937;">⚡ Dayzero</span>I don't know how to join my first session</span><span class="faq-arrow">▼</span></div><div class="faq-a">You should have received session joining instructions on WhatsApp (Day 1 message). Steps: (1) Open the session link sent to you, (2) Tap "Join Session", (3) Session starts at your scheduled time. Contact support if you need the link resent.</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span><span class="faq-pod-tag" style="background:#E8EAED;color:#1F2937;">⚡ Dayzero</span>I got a message about a "buddy" — what is this?</span><span class="faq-arrow">▼</span></div><div class="faq-a">The Buddy System is a pilot programme where new members are paired with an experienced Habuild member for their first week. It's optional and designed to help you settle in. If you have questions, contact support.</div></div>
+    </div>
+
+  </div><!-- /cycle apr14 -->
+
+  <!-- ═══ CYCLE: MAR 30 ═══ -->
+  <div class="cycle-view" id="cycle-mar30">
+
+    <div class="cycle-top">
+      <div>
+        <h2>Experience Pod — March 30, 2026</h2>
+        <div class="sub">Cycle: March 16 – March 30 &nbsp;·&nbsp; All tasks On Production</div>
+      </div>
+    </div>
+
+    <!-- METRICS -->
+    <div class="stats">
+      <div class="stat stat-green"><div class="stat-num">499K</div><div class="stat-label">Active Users (Mar 29)</div></div>
+      <div class="stat stat-blue"><div class="stat-num">~377K</div><div class="stat-label">Weekly Active Users</div></div>
+      <div class="stat stat-orange"><div class="stat-num">4.67</div><div class="stat-label">Avg Sessions/User/Week</div></div>
+      <div class="stat"><div class="stat-num">6</div><div class="stat-label">Tasks Shipped</div></div>
+    </div>
+
+    <div class="pods-list">
+      <div class="pod-block" data-pod="experience">
+        <div class="pod-top" onclick="togglePod('exp-mar30-detail','exp-mar30-arrow')">
+          <div class="pod-color-bar bar-experience"></div>
+          <div class="pod-top-main">
+            <div class="pod-top-left">
+              <span class="pod-emoji">🫂</span>
+              <div>
+                <div class="pod-title">Experience Pod</div>
+                <div class="pod-subtitle">March 30, 2026 &nbsp;·&nbsp; Member experience & journey</div>
+              </div>
+            </div>
+            <div class="pod-top-right">
+              <span class="status-pill pill-done">✅ 6 On Production</span>
+              <span class="expand-icon" id="exp-mar30-arrow">▼</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pod-detail open" id="exp-mar30-detail">
+          <div class="pod-detail-inner">
+
+            <div class="detail-grid">
+              <div class="detail-col">
+                <div class="detail-heading">✅ All On Production</div>
+
+                <div class="update-item">
+                  <div class="update-dot dot-green"></div>
+                  <div><strong>Hindi Language Support</strong> — System now stores user's language preference. Payment page, dashboard, and daily reminders shown in Hindi for Hindi users. <em>Owner: Arham + Amber</em></div>
+                </div>
+                <div class="update-item">
+                  <div class="update-dot dot-green"></div>
+                  <div><strong>Paid Hindi Journey</strong> — Language support for [en-hi, hi, en]. All payment messages, session reminders, water reminders, and 9PM messages sent in member's preferred language. <em>Owner: Adesh + Amber + Arham</em></div>
+                </div>
+                <div class="update-item">
+                  <div class="update-dot dot-green"></div>
+                  <div><strong>Strength Everyday Journey</strong> — Separate buy pages for new vs existing users. WhatsApp payment updates + automated session reminders added. <em>Owner: Shivam + Arham</em></div>
+                </div>
+                <div class="update-item">
+                  <div class="update-dot dot-green"></div>
+                  <div><strong>Transition Screen Fix</strong> — Members now redirected to YouTube App (not webview) after session — better experience when joining sessions. <em>Owner: Adesh</em></div>
+                </div>
+                <div class="update-item">
+                  <div class="update-dot dot-green"></div>
+                  <div><strong>Admin Control for Transition + Renewal Screen</strong> — Ops team can now customise the transition screen and renewal screen via admin panel for announcements or special occasions. <em>Owner: Adesh</em></div>
+                </div>
+                <div class="update-item">
+                  <div class="update-dot dot-green"></div>
+                  <div><strong>Email Provider Backend Onboarding</strong> — Email campaign support added to new notifications system. Email templating now supported. <em>Owner: Kaustubh</em></div>
+                </div>
+              </div>
+
+              <div class="detail-col">
+                <div class="detail-heading">🔧 Other Tech Fixes (On Production)</div>
+                <div class="update-item"><div class="update-dot dot-blue"></div><div>Payment links redirection for SE and YH challenge users — Pinank</div></div>
+                <div class="update-item"><div class="update-dot dot-blue"></div><div>Paid-Hindi Wati assignment logic based on user language — Arham</div></div>
+                <div class="update-item"><div class="update-dot dot-blue"></div><div>Manual Campaign: CSV metadata (user count, server counts) end-to-end — Arham</div></div>
+                <div class="update-item"><div class="update-dot dot-blue"></div><div>INACTIVATE UBI users — Amber</div></div>
+                <div class="update-item"><div class="update-dot dot-blue"></div><div>Paid member daily attendance table data fix and unique index creation — Amber</div></div>
+                <div class="update-item"><div class="update-dot dot-blue"></div><div>Optimise look-ahead window for Free + Definite campaigns — Arham</div></div>
+                <div class="update-item"><div class="update-dot dot-blue"></div><div>Subscription data correction — Amber</div></div>
+                <div class="update-item"><div class="update-dot dot-blue"></div><div>Water Reminder Data Sync issue fix — Arham</div></div>
+
+                <div class="detail-heading" style="margin-top:14px;">📊 Key Metrics (Mar 15–29)</div>
+                <div class="update-item"><div class="update-dot dot-green"></div><div>Daily Active Users grew from 443K → 499K over 2 weeks</div></div>
+                <div class="update-item"><div class="update-dot dot-orange"></div><div>Members attending 3+ sessions/week: 341K → 314K (slight decline)</div></div>
+                <div class="update-item"><div class="update-dot dot-orange"></div><div>Members attending 5+ sessions/week: 249K → 226K (slight decline)</div></div>
+                <div class="update-item"><div class="update-dot dot-green"></div><div>Avg sessions per user/week: steady at ~4.5–4.7</div></div>
+              </div>
+            </div>
+
+            <!-- SUPPORT GUIDE -->
+            <div class="support-guide">
+              <div class="support-guide-title">🎯 Support Team Guide — How to Answer Member Queries</div>
+
+              <div class="query-card">
+                <div class="query-q"><span class="q-icon">Q</span> Member says they are receiving messages in Hindi but they want English (or vice versa)</div>
+                <div class="query-a"><strong>Answer:</strong> We now support language preferences — messages, reminders, and the dashboard are sent in the member's preferred language. If they want to change their language preference, please check their profile settings or escalate to the tech team to update their language tag [en-hi / hi / en].</div>
+              </div>
+
+              <div class="query-card">
+                <div class="query-q"><span class="q-icon">Q</span> Member says after the session it takes them to YouTube but they want to stay in the app</div>
+                <div class="query-a"><strong>Answer:</strong> This is by design — after completing a session, the transition screen now redirects to the YouTube App for a better viewing experience. This is intentional and not a bug.</div>
+              </div>
+
+              <div class="query-card">
+                <div class="query-q"><span class="q-icon">Q</span> Member wants to enrol in Strength Everyday — what are the buy page options?</div>
+                <div class="query-a"><strong>Answer:</strong> We now have separate buy pages for new and existing members for Strength Everyday enrollment. Plans available: 12 months (₹4,199), 6 months (₹3,299), 3 months (₹2,399). Payment confirmation is sent via WhatsApp automatically.</div>
+              </div>
+
+              <div class="query-card">
+                <div class="query-q"><span class="q-icon">Q</span> Member says they are not receiving session reminders or water reminders</div>
+                <div class="query-a"><strong>Answer:</strong> Reminders are now automated via schedulers. If a member is not receiving them, check: (1) their WhatsApp number is correct, (2) their language preference is set, (3) they are on an active subscription. Escalate if all three are correct.</div>
+              </div>
+
+              <div class="query-card">
+                <div class="query-q"><span class="q-icon">Q</span> Member asks about receiving emails from Habuild</div>
+                <div class="query-a"><strong>Answer:</strong> Email campaign support has been added to our backend. Members may start receiving Habuild emails for campaigns and important updates. If a member wants to unsubscribe, escalate to the team.</div>
+              </div>
+
+              <div class="query-card">
+                <div class="query-q"><span class="q-icon">Q</span> Member says they saw a special message or greeting on the app screen before the session</div>
+                <div class="query-a"><strong>Answer:</strong> The transition screen (shown before session starts) can now be customised by our ops team for special occasions, announcements, or wishes. This is intentional — not a bug.</div>
+              </div>
+            </div>
+
+            <!-- SLIDES EMBED -->
+            <div class="slides-section">
+              <button class="slides-toggle-btn" onclick="toggleSlides('exp-mar30-slides', this)">📊 View Full Slides ▼</button>
+              <div class="slides-embed" id="exp-mar30-slides" style="display:none;">
+                <iframe src="/ppts/Experience%20Demo%20and%20Jan%20RoadMap.pdf"></iframe>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FAQ MAR30 -->
+    <div class="faq-section" data-faq-pod="experience" style="margin-top:24px;">
+      <div class="faq-section-title">❓ FAQs — Experience Pod (March 30)</div>
+
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)"><span><span class="faq-pod-tag" style="background:#FCE4EC;color:#880E4F;">🫂 Experience</span>Why am I getting messages in Hindi now?</span><span class="faq-arrow">▼</span></div>
+        <div class="faq-a">Habuild now sends messages, reminders, and notifications in your preferred language. If your account language is set to Hindi, you'll receive communications in Hindi. To change this, contact support with your preferred language.</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)"><span><span class="faq-pod-tag" style="background:#FCE4EC;color:#880E4F;">🫂 Experience</span>After my session, the app took me to YouTube — is this a bug?</span><span class="faq-arrow">▼</span></div>
+        <div class="faq-a">No, this is not a bug! After completing a session, the transition screen now redirects you to the YouTube App for a better viewing experience. This is an intentional improvement.</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)"><span><span class="faq-pod-tag" style="background:#FCE4EC;color:#880E4F;">🫂 Experience</span>How do I enrol in Strength Everyday?</span><span class="faq-arrow">▼</span></div>
+        <div class="faq-a">Strength Everyday now has dedicated buy pages for new and existing members. Plans: 12 months (₹4,199), 6 months (₹3,299), 3 months (₹2,399). Once enrolled, you'll receive WhatsApp payment confirmation and automated session reminders.</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)"><span><span class="faq-pod-tag" style="background:#FCE4EC;color:#880E4F;">🫂 Experience</span>I am not getting session reminders on WhatsApp</span><span class="faq-arrow">▼</span></div>
+        <div class="faq-a">Session reminders are sent automatically via our scheduler. Please ensure: (1) your WhatsApp number is updated on your profile, (2) you have an active subscription, (3) you have not blocked Habuild's number. If all is correct, contact support.</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)"><span><span class="faq-pod-tag" style="background:#FCE4EC;color:#880E4F;">🫂 Experience</span>I saw a special greeting/announcement on the app before my session — what was that?</span><span class="faq-arrow">▼</span></div>
+        <div class="faq-a">The transition screen (displayed before your session starts) can now be updated by our team for special occasions, greetings, or important announcements. These are intentional messages from the Habuild team!</div>
+      </div>
+
+    </div>
+
+  </div><!-- /cycle-mar30 -->
+
+  </div><!-- /content-inner -->
+
+</div><!-- /tab-nd -->
+
+<!-- ═══ TAB: WATI TRAINING ═══ -->
+<div id="tab-wt" style="display:none;">
+
+  <div class="wt-header">
+    <h2>📚 WATI Training Library</h2>
+    <p>Training materials organized by department — updated regularly by admin</p>
+  </div>
+
+  <div class="wt-grid">
+
+    <!-- Card 1 -->
+    <div class="wt-card">
+      <div class="wt-card-icon" style="background:#EEF2FF;">🔄</div>
+      <div class="wt-card-title">WATI Flow Basics</div>
+      <div class="wt-card-desc">How to manage WATI flows, triggers, and response templates</div>
+      <button class="wt-card-btn wt-btn-soon">Coming Soon</button>
+    </div>
+
+    <!-- Card 2 -->
+    <div class="wt-card">
+      <div class="wt-card-icon" style="background:#F0FFF4;">📋</div>
+      <div class="wt-card-title">Ticket Handling SOP</div>
+      <div class="wt-card-desc">Standard operating procedures for raising and closing tickets</div>
+      <button class="wt-card-btn wt-btn-soon">Coming Soon</button>
+    </div>
+
+    <!-- Card 3 -->
+    <div class="wt-card">
+      <div class="wt-card-icon" style="background:#FFF8E1;">📱</div>
+      <div class="wt-card-title">Member Query Playbook</div>
+      <div class="wt-card-desc">Common member queries and how to respond correctly</div>
+      <button class="wt-card-btn wt-btn-soon">Coming Soon</button>
+    </div>
+
+    <!-- Card 4 -->
+    <div class="wt-card">
+      <div class="wt-card-icon" style="background:#FFF0F0;">💳</div>
+      <div class="wt-card-title">Payment Support Guide</div>
+      <div class="wt-card-desc">Payment failure scenarios and escalation matrix</div>
+      <button class="wt-card-btn wt-btn-soon">Coming Soon</button>
+    </div>
+
+    <!-- Card 5 -->
+    <div class="wt-card">
+      <div class="wt-card-icon" style="background:#F3E8FF;">🎯</div>
+      <div class="wt-card-title">Escalation Protocol</div>
+      <div class="wt-card-desc">When and how to escalate to tech/ops team</div>
+      <button class="wt-card-btn wt-btn-soon">Coming Soon</button>
+    </div>
+
+    <!-- Card 6 -->
+    <div class="wt-card">
+      <div class="wt-card-icon" style="background:#E8F4FD;">📊</div>
+      <div class="wt-card-title">Weekly Update Briefing</div>
+      <div class="wt-card-desc">How to read and use the weekly deployment updates</div>
+      <button class="wt-card-btn wt-btn-soon">Coming Soon</button>
+    </div>
+
+    <!-- Card 7 -->
+    <div class="wt-card">
+      <div class="wt-card-icon" style="background:#E8FFF4;">🤝</div>
+      <div class="wt-card-title">Onboarding Checklist</div>
+      <div class="wt-card-desc">New team member onboarding steps</div>
+      <button class="wt-card-btn wt-btn-soon">Coming Soon</button>
+    </div>
+
+    <!-- Card 8 -->
+    <div class="wt-card">
+      <div class="wt-card-icon" style="background:#FFF3E0;">🛡️</div>
+      <div class="wt-card-title">Quality Control Standards</div>
+      <div class="wt-card-desc">QC process for support interactions</div>
+      <button class="wt-card-btn wt-btn-soon">Coming Soon</button>
+    </div>
+
+  </div><!-- /wt-grid -->
+
+</div><!-- /tab-wt -->
+
+<div class="footer">
+  Habuild Support Team Training · Demo Updates Dashboard · Refreshed every 15 days
+</div>
+
+<script>
+
+// ═══ SLIDES ═══
+function toggleSlides(id, btn) {
+  const el = document.getElementById(id);
+  const visible = el.style.display !== 'none';
+  el.style.display = visible ? 'none' : 'block';
+  btn.textContent = visible ? '📊 View Full Slides ▼' : '📊 Hide Slides ▲';
+}
+
+// ═══ POD TOGGLE ═══
+function togglePod(detailId, arrowId) {
+  const detail = document.getElementById(detailId);
+  const arrow  = document.getElementById(arrowId);
+  detail.classList.toggle('open');
+  arrow.classList.toggle('open');
+}
+
+function openPod(podId) {
+  const block  = document.getElementById(podId);
+  const name   = podId.replace('-pod','');
+  const detail = document.getElementById(name + '-detail');
+  const arrow  = document.getElementById(name + '-arrow');
+  if (detail && !detail.classList.contains('open')) {
+    detail.classList.add('open');
+    if (arrow) arrow.classList.add('open');
+  }
+  // Wait for DOM reflow after expanding before scrolling
+  setTimeout(() => {
+    block.scrollIntoView({ behavior:'smooth', block:'start' });
+  }, 80);
+}
+
+// ═══ FILTER ═══
+function filterPod(pod, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  // Normalize: 'techpix' filter matches data-pod="growth-techpix"
+  var podMatch = pod === 'techpix' ? 'growth-techpix' : pod;
+
+  // Filter pod cards
+  document.querySelectorAll('.pod-block').forEach(c => {
+    c.classList.toggle('hidden', pod !== 'all' && c.dataset.pod !== podMatch);
+  });
+
+  // Filter FAQ sections — show all when 'all', else match
+  document.querySelectorAll('.faq-section').forEach(f => {
+    f.style.display = (pod === 'all' || f.dataset.faqPod === podMatch) ? '' : 'none';
+  });
+}
+
+// ═══ CYCLE NAVIGATION ═══
+function showCycle(id, el) {
+  document.querySelectorAll('.cycle-view').forEach(v => v.classList.remove('active'));
+  document.getElementById('cycle-' + id).classList.add('active');
+}
+
+// ═══ FAQ TOGGLE ═══
+function toggleFaq(el) {
+  const ans   = el.nextElementSibling;
+  const arrow = el.querySelector('.faq-arrow');
+  ans.classList.toggle('open');
+  arrow.classList.toggle('open');
+}
+
+// ═══ SEARCH ═══
+function searchContent(val) {
+  const q = val.toLowerCase();
+  if (!q) {
+    document.querySelectorAll('.pod-block, .faq-item').forEach(el => el.style.display = '');
+    return;
+  }
+  document.querySelectorAll('.faq-item').forEach(item => {
+    item.style.display = item.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+  document.querySelectorAll('.pod-block').forEach(block => {
+    block.style.display = block.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+
+// ═══ DASH TAB SWITCHING ═══
+function switchDashTab(tab) {
+  document.getElementById('tab-nd').style.display = tab === 'nd' ? 'block' : 'none';
+  document.getElementById('tab-wt').style.display = tab === 'wt' ? 'block' : 'none';
+  document.querySelectorAll('.dash-tab-btn').forEach(function(b) {
+    b.classList.toggle('active', b.dataset.tab === tab);
+  });
+  var filterBar = document.querySelector('.filters');
+  if (filterBar) filterBar.style.display = (tab === 'nd') ? '' : 'none';
+  localStorage.setItem('habuild_dash_tab', tab);
+}
+
+// ═══ ON LOAD ═══
+window.onload = function() {
+  checkTrainingLock();
+  togglePod('mobile-detail', 'mobile-arrow');
+  loadDynamicPPTs();
+  buildCycleNav();
+  loadDynamicWATI();
+  extractAndStorePodContent();
+  // Restore last tab
+  var lastTab = localStorage.getItem('habuild_dash_tab') || 'nd';
+  switchDashTab(lastTab);
+};
+
+// ═══ TRAINING LOCK ═══
+function checkTrainingLock() {
+  const sheetUrl = localStorage.getItem('habuild_sheet_url');
+  const localLock = localStorage.getItem('habuild_training_lock');
+
+  // Apply lock immediately from localStorage (instant, no network wait)
+  if (localLock === 'locked') {
+    showLockOverlay();
+  }
+
+  // Also check from Google Sheets for cross-device sync
+  if (sheetUrl) {
+    fetch(sheetUrl + '?action=getLock')
+      .then(r => r.json())
+      .then(data => {
+        if (data.locked) {
+          localStorage.setItem('habuild_training_lock', 'locked');
+          showLockOverlay();
+        } else {
+          localStorage.setItem('habuild_training_lock', 'unlocked');
+          hideLockOverlay();
+        }
+      })
+      .catch(() => {}); // silently fail — use localStorage state
+  }
+}
+
+function showLockOverlay() {
+  const el = document.getElementById('lock-overlay');
+  el.style.display = 'flex';
+}
+function hideLockOverlay() {
+  const el = document.getElementById('lock-overlay');
+  el.style.display = 'none';
+}
+
+// ═══ POD CONTENT EXTRACTION (for AI question generation in admin) ═══
+function extractAndStorePodContent() {
+  var pods = ['mobile','beetu','experience','crm','growth','platform','insights','design','dayzero','growth-techpix'];
+  var result = {};
+  pods.forEach(function(pod) {
+    var text = [];
+    document.querySelectorAll('.pod-block[data-pod="' + pod + '"]').forEach(function(block) {
+      // Grab text from detail inner (features, support guide, etc.) — skip buttons/arrows
+      var inner = block.querySelector('.pod-detail-inner');
+      if (inner) {
+        // Get meaningful text nodes, skip tiny UI strings
+        var raw = inner.innerText || inner.textContent || '';
+        // Clean up: collapse whitespace, remove very short lines (button labels)
+        var lines = raw.split('\n')
+          .map(function(l){ return l.trim(); })
+          .filter(function(l){ return l.length > 20; }) // skip button labels
+          .join('\n');
+        if (lines.length > 50) text.push(lines);
+      }
+    });
+    if (text.length) result[pod] = text.join('\n\n').slice(0, 8000);
+  });
+  // Also record which pods have PPTs saved (even if no hardcoded content)
+  try {
+    var ppts = JSON.parse(localStorage.getItem('habuild_ppt_config')) || [];
+    ppts.forEach(function(p) {
+      if (!result[p.pod]) {
+        result[p.pod] = 'Pod: ' + p.pod + '\nCycle: ' + p.cycle + '\nTitle: ' + (p.title||'') +
+          '\nThis pod had a presentation shared for cycle ' + p.cycle + '.';
+      }
+    });
+  } catch(e){}
+  localStorage.setItem('habuild_pod_content', JSON.stringify(result));
+}
+
+// ═══ CYCLE NAVIGATION ═══
+function buildCycleNav() {
+  // Select Sprint 6 (current) by default on load
+  selectSprint('Apr 1 – Apr 14, 2026');
+}
+
+function selectSprint(selectedCycle) {
+  var ppts = [];
+  try { ppts = JSON.parse(localStorage.getItem('habuild_ppt_config')) || []; } catch(e) {}
+
+  // Show/hide dynamic slide sections by cycle
+  document.querySelectorAll('.slides-section[data-cycle]').forEach(function(s) {
+    s.style.display = (s.dataset.cycle === selectedCycle) ? '' : 'none';
+  });
+
+  // Count how many pods have slides for this cycle
+  var count = ppts.filter(function(p) { return p.cycle === selectedCycle; }).length;
+  var statusEl = document.getElementById('cycle-content-status');
+  if (statusEl) {
+    statusEl.textContent = count > 0
+      ? count + ' pod(s) have slides for this sprint'
+      : 'No slides uploaded for this sprint yet';
+    statusEl.style.color = count > 0 ? '#065F46' : '#9CA3AF';
+  }
+
+  // Update cycle header text
+  var subEl = document.querySelector('.cycle-view .sub');
+  if (subEl) subEl.textContent = 'Cycle: ' + selectedCycle + '  ·  Support team training reference';
+}
+
+// ═══ DYNAMIC PPTs ═══
+function loadDynamicPPTs() {
+  let ppts = [];
+  try { ppts = JSON.parse(localStorage.getItem('habuild_ppt_config')) || []; } catch(e) {}
+  if (!ppts.length) return;
+
+  ppts.forEach(function(p) {
+    var type = p.link_type || (p.pdf_url && p.pdf_url.includes('drive.google.com') ? 'google_drive' : 'link');
+    var isEmbeddable = ['google_drive','google_slides','google_doc','pdf'].indexOf(type) > -1;
+    var displayUrl = p.pdf_url || p.original_url || '';
+    var openUrl    = p.original_url || p.pdf_url || '';
+    var label      = p.title || (p.pod + ' — ' + p.cycle);
+
+    document.querySelectorAll('.pod-block[data-pod="' + p.pod + '"]').forEach(function(block) {
+      var inner = block.querySelector('.pod-detail-inner');
+      if (!inner) return;
+
+      var embedId = 'dynamic-slides-' + p.pod + '-' + p.cycle.replace(/\s+/g, '');
+      if (document.getElementById(embedId)) return;
+
+      // Update status pill
+      var pendingPill = block.querySelector('.pill-empty');
+      if (pendingPill) {
+        pendingPill.className = 'status-pill pill-done';
+        pendingPill.textContent = isEmbeddable ? '📊 Slides Available' : '🔗 Link Available';
+      }
+
+      // Remove empty-pod placeholder
+      var emptyPod = inner.querySelector('.empty-pod');
+      if (emptyPod) {
+        emptyPod.innerHTML = '<div style="padding:12px;font-size:13px;color:#555;">📄 <strong>' + label + '</strong> — material available below.</div>';
+      }
+
+      // Add viewer section
+      var div = document.createElement('div');
+      div.className = 'slides-section';
+      div.dataset.cycle = p.cycle;
+
+      if (isEmbeddable) {
+        div.innerHTML =
+          '<button class="slides-toggle-btn" onclick="toggleSlides(\'' + embedId + '\', this)">📊 View Slides ▼</button>' +
+          '<div class="slides-embed" id="' + embedId + '" style="display:none;">' +
+            '<iframe src="' + displayUrl + '" allowfullscreen></iframe>' +
+          '</div>';
+      } else {
+        // Figma, dev tunnel, external link — open in new tab
+        var icon = type === 'figma' ? '🎨' : '🔗';
+        var btnLabel = type === 'figma' ? 'Open in Figma' : 'Open Link';
+        div.innerHTML =
+          '<a href="' + openUrl + '" target="_blank" rel="noopener" ' +
+          'style="display:inline-flex;align-items:center;gap:8px;background:#EEF2FF;border:2px solid #C7D2FE;' +
+          'color:#4338CA;padding:10px 20px;border-radius:10px;font-size:13px;font-weight:700;text-decoration:none;margin-top:12px;">' +
+          icon + ' ' + btnLabel + ' — ' + label + ' ↗</a>';
+      }
+
+      inner.appendChild(div);
+    });
+  });
+}
+
+// ═══ DYNAMIC WATI CARDS ═══
+function loadDynamicWATI() {
+  var saved = [];
+  try { saved = JSON.parse(localStorage.getItem('habuild_wati_ppts')) || []; } catch(e) {}
+  if (!saved.length) return;
+
+  // Map of topic_id → wt-card (order must match WATI_TOPICS in admin.html)
+  var cards = document.querySelectorAll('#tab-wt .wt-card');
+  var topicIds = ['wati-flow','wati-ticket','wati-member','wati-payment','wati-escalation','wati-weekly','wati-onboarding','wati-quality'];
+
+  saved.forEach(function(entry) {
+    var idx = topicIds.indexOf(entry.topic_id);
+    if (idx < 0 || idx >= cards.length) return;
+    var card = cards[idx];
+    var btn = card.querySelector('.wt-card-btn');
+    if (!btn) return;
+
+    var type = entry.link_type || (entry.pdf_url && entry.pdf_url.includes('drive.google.com') ? 'google_drive' : 'link');
+    var isEmbeddable = ['google_drive','google_slides','google_doc','pdf'].indexOf(type) > -1;
+    var openUrl = entry.original_url || entry.pdf_url || '';
+    var embedUrl = entry.pdf_url || openUrl;
+
+    if (isEmbeddable) {
+      var embedId = 'wati-embed-' + entry.topic_id;
+      // Replace "Coming Soon" with toggle button + iframe
+      btn.className = 'wt-card-btn wt-btn-open';
+      btn.style.cssText = 'background:#6366F1;color:#fff;border:none;border-radius:8px;padding:10px 16px;font-size:13px;font-weight:700;cursor:pointer;width:100%;margin-top:8px;';
+      btn.textContent = '📊 View Material ▼';
+      btn.onclick = function() {
+        var el = document.getElementById(embedId);
+        if (!el) return;
+        var open = el.style.display !== 'none';
+        el.style.display = open ? 'none' : 'block';
+        btn.textContent = open ? '📊 View Material ▼' : '📊 Hide Material ▲';
+      };
+      // Add iframe below button
+      var existing = document.getElementById(embedId);
+      if (!existing) {
+        var iframeDiv = document.createElement('div');
+        iframeDiv.id = embedId;
+        iframeDiv.style.display = 'none';
+        iframeDiv.style.marginTop = '10px';
+        iframeDiv.innerHTML = '<iframe src="' + embedUrl + '" style="width:100%;height:320px;border:none;border-radius:10px;" allowfullscreen></iframe>';
+        card.appendChild(iframeDiv);
+      }
+    } else {
+      // External link (Figma, dev tunnel, etc.)
+      btn.className = 'wt-card-btn wt-btn-open';
+      btn.style.cssText = 'background:#10B981;color:#fff;border:none;border-radius:8px;padding:10px 16px;font-size:13px;font-weight:700;cursor:pointer;width:100%;margin-top:8px;';
+      btn.textContent = '🔗 Open Material ↗';
+      btn.onclick = function() { window.open(openUrl, '_blank'); };
+    }
+  });
+}
+</script>
+</body>
+</html>

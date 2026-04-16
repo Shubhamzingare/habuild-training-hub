@@ -1,0 +1,2460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel — Habuild Training</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:#F8FAFC;color:#111827;min-height:100vh;}
+
+/* PASSWORD GATE */
+#password-gate{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#111827 0%,#1e293b 100%);padding:20px;}
+.login-card{background:white;border-radius:16px;padding:44px 40px;width:100%;max-width:400px;box-shadow:0 20px 60px rgba(0,0,0,.35);text-align:center;}
+.login-icon{width:64px;height:64px;background:#6366F1;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:18px;}
+.login-card h1{font-size:22px;font-weight:800;color:#111827;margin-bottom:4px;}
+.login-card .sub{font-size:13px;color:#6B7280;margin-bottom:28px;}
+.login-card label{display:block;text-align:left;font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px;}
+.login-card input[type=password],.login-card input[type=text]{width:100%;padding:12px 16px;border:2px solid #E5E7EB;border-radius:10px;font-size:15px;outline:none;transition:all .2s;margin-bottom:14px;font-family:inherit;}
+.login-card input[type=password]{letter-spacing:2px;}
+.login-card input[type=password]:focus,.login-card input[type=text]:focus{border-color:#6366F1;}
+.login-card input[type=password].err,.login-card input[type=text].err{border-color:#EF4444;}
+.btn-login{width:100%;padding:13px;background:#6366F1;color:white;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;transition:all .2s;font-family:inherit;}
+.btn-login:hover{background:#4f46e5;}
+.login-err{margin-top:12px;font-size:13px;color:#EF4444;font-weight:600;min-height:18px;opacity:0;transition:opacity .2s;}
+.login-err.show{opacity:1;}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.shake{animation:shake .4s ease;}
+
+/* DASHBOARD */
+#admin-dashboard{display:none;min-height:100vh;}
+
+/* HEADER */
+.hdr{background:#111827;padding:0 32px;height:58px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200;}
+.hdr-left{display:flex;align-items:center;gap:12px;}
+.hdr-badge{width:36px;height:36px;background:#6366F1;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;}
+.hdr-left h1{color:white;font-size:16px;font-weight:800;}
+.hdr-left h1 span{color:#818cf8;}
+.hdr-sub{color:#9ca3af;font-size:11px;margin-top:1px;}
+.btn-logout{padding:7px 16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:white;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;font-family:inherit;}
+.btn-logout:hover{background:rgba(255,255,255,.15);}
+
+/* TABS BAR */
+.tabs-bar{background:white;border-bottom:2px solid #E5E7EB;padding:0 32px;display:flex;overflow-x:auto;}
+.tab-btn{padding:14px 20px;border:none;background:none;font-size:13px;font-weight:600;color:#6B7280;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap;transition:all .2s;font-family:inherit;}
+.tab-btn:hover{color:#111827;}
+.tab-btn.active{color:#6366F1;border-bottom-color:#6366F1;}
+
+/* TAB PANELS */
+.tab-panel{display:none;padding:28px 32px;max-width:1200px;margin:0 auto;}
+.tab-panel.active{display:block;}
+
+/* CARD */
+.card{background:white;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.08),0 4px 16px rgba(0,0,0,.04);padding:24px;}
+.card+.card{margin-top:20px;}
+
+/* SECTION TITLE */
+.sec-title{font-size:18px;font-weight:800;color:#111827;}
+.sec-sub{font-size:13px;color:#6B7280;margin-top:3px;}
+
+/* FORM ELEMENTS */
+.fg{margin-bottom:14px;}
+.fg label{display:block;font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px;}
+.fg input,.fg select,.fg textarea{width:100%;padding:10px 13px;border:2px solid #E5E7EB;border-radius:8px;font-size:13px;outline:none;font-family:inherit;color:#111827;transition:border-color .2s;background:white;}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:#6366F1;}
+.fg textarea{resize:vertical;min-height:90px;}
+.fg .helper{font-size:11px;color:#6B7280;margin-top:5px;line-height:1.5;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:8px;border:none;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;font-family:inherit;}
+.btn-indigo{background:#6366F1;color:white;}
+.btn-indigo:hover{background:#4f46e5;}
+.btn-green{background:#10B981;color:white;}
+.btn-green:hover{background:#059669;}
+.btn-red{background:#FEE2E2;color:#EF4444;border:1px solid #fecaca;}
+.btn-red:hover{background:#fecaca;}
+.btn-ghost{background:#F1F5F9;color:#374151;border:1px solid #E5E7EB;}
+.btn-ghost:hover{background:#E5E7EB;}
+.btn-sm{padding:6px 12px;font-size:12px;}
+.btn-lg{padding:12px 24px;font-size:14px;}
+
+/* STATUS BADGES */
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;}
+.badge-green{background:#D1FAE5;color:#065F46;}
+.badge-grey{background:#F1F5F9;color:#6B7280;}
+.badge-red{background:#FEE2E2;color:#B91C1C;}
+.badge-yellow{background:#FEF3C7;color:#92400E;}
+
+/* BANNER */
+.banner{border-radius:10px;padding:14px 18px;font-size:13px;font-weight:600;border-left:4px solid;}
+.banner-blue{background:#EEF2FF;color:#3730a3;border-left-color:#6366F1;}
+.banner-yellow{background:#FEF3C7;color:#92400E;border-left-color:#F59E0B;}
+.banner-green{background:#D1FAE5;color:#065F46;border-left-color:#10B981;}
+.banner-red{background:#FEE2E2;color:#B91C1C;border-left-color:#EF4444;}
+
+/* TABLE */
+.tbl-wrap{background:white;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.08),0 4px 16px rgba(0,0,0,.04);overflow:hidden;}
+.tbl-scroll{overflow-x:auto;}
+table.tbl{width:100%;border-collapse:collapse;font-size:13px;}
+table.tbl thead th{background:#111827;color:white;padding:12px 16px;text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;}
+table.tbl tbody tr:nth-child(even){background:#F8FAFC;}
+table.tbl tbody tr:hover{background:#EEF2FF;}
+table.tbl tbody td{padding:11px 16px;border-bottom:1px solid #E5E7EB;color:#374151;}
+table.tbl tbody td:first-child{font-weight:700;color:#111827;}
+.score-pass{background:#D1FAE5;color:#065F46;font-weight:700;border-radius:6px;padding:3px 9px;display:inline-block;}
+.score-fail{background:#FEE2E2;color:#B91C1C;font-weight:700;border-radius:6px;padding:3px 9px;display:inline-block;}
+.score-none{color:#D1D5DB;font-style:italic;}
+
+/* SUMMARY CARDS */
+.summary-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px;}
+.sum-card{background:white;border-radius:12px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.08),0 4px 16px rgba(0,0,0,.04);text-align:center;}
+.sum-card .num{font-size:28px;font-weight:800;}
+.sum-card .lbl{font-size:11px;color:#6B7280;margin-top:3px;}
+
+/* WATI TOPIC GRID */
+.topic-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-bottom:24px;}
+.topic-card{background:white;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.08),0 4px 16px rgba(0,0,0,.04);padding:18px;}
+.topic-card-top{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.topic-icon{font-size:22px;}
+.topic-name{font-size:13px;font-weight:700;color:#111827;}
+.topic-status{font-size:11px;margin-bottom:10px;}
+.topic-status.has-slides{color:#10B981;font-weight:700;}
+.topic-status.no-slides{color:#9CA3AF;}
+.topic-inline-form{display:none;margin-top:12px;padding-top:12px;border-top:1px solid #E5E7EB;}
+
+/* QUESTION CARDS */
+.q-card{background:#F8FAFC;border:1px solid #E5E7EB;border-radius:10px;padding:16px;margin-bottom:12px;}
+.q-card-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.q-card-num{font-size:12px;font-weight:800;color:#6366F1;}
+.q-card input,.q-card textarea{width:100%;padding:8px 12px;border:2px solid #E5E7EB;border-radius:7px;font-size:13px;outline:none;font-family:inherit;transition:border-color .2s;}
+.q-card input:focus,.q-card textarea:focus{border-color:#6366F1;}
+.q-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
+.q-opt-lbl{font-size:11px;font-weight:700;color:#6B7280;display:block;margin-bottom:3px;}
+.q-ans-row{margin-top:10px;font-size:12px;font-weight:700;color:#6B7280;display:flex;align-items:center;gap:8px;}
+.q-ans-row select{padding:5px 10px;border:2px solid #E5E7EB;border-radius:6px;font-size:12px;outline:none;}
+.q-pool-count{font-size:13px;font-weight:700;color:#6366F1;}
+
+/* TRAINING LOCK TOGGLE */
+.lock-toggle{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.lock-status{font-size:14px;font-weight:700;}
+.lock-status.locked{color:#EF4444;}
+.lock-status.unlocked{color:#10B981;}
+
+/* COLLAPSIBLE */
+.collapsible-hdr{display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;padding:16px 20px;}
+.collapsible-hdr:hover{background:#F8FAFC;}
+.collapsible-title{font-size:15px;font-weight:700;color:#111827;}
+.collapsible-sub{font-size:12px;color:#6B7280;margin-top:2px;}
+.collapsible-arrow{font-size:12px;color:#9CA3AF;transition:transform .2s;}
+.collapsible-arrow.open{transform:rotate(180deg);}
+.collapsible-body{padding:0 20px 20px;}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(3px);}
+.modal-overlay.open{display:flex;}
+.modal{background:white;border-radius:16px;width:100%;max-width:600px;max-height:90vh;overflow-y:auto;box-shadow:0 24px 64px rgba(0,0,0,.3);}
+@keyframes mIn{from{transform:scale(.93) translateY(16px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+.modal{animation:mIn .22s ease;}
+.modal-hdr{padding:22px 24px 0;display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+.modal-title{font-size:17px;font-weight:800;color:#111827;}
+.modal-close{width:30px;height:30px;border-radius:7px;border:none;background:#F1F5F9;color:#6B7280;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.modal-close:hover{background:#E5E7EB;color:#111827;}
+.modal-body{padding:0 24px 24px;}
+
+/* CONFIRM */
+.confirm-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1500;align-items:center;justify-content:center;padding:20px;}
+.confirm-overlay.open{display:flex;}
+.confirm-box{background:white;border-radius:14px;padding:28px;max-width:360px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25);animation:mIn .2s ease;}
+.confirm-box h3{font-size:16px;font-weight:800;color:#111827;margin-bottom:8px;}
+.confirm-box p{font-size:13px;color:#6B7280;margin-bottom:20px;line-height:1.5;}
+.confirm-actions{display:flex;gap:10px;justify-content:center;}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:#111827;color:white;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:2000;transform:translateY(16px);opacity:0;transition:all .3s;max-width:300px;}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.success{border-left:4px solid #10B981;}
+.toast.error{border-left:4px solid #EF4444;}
+.toast.info{border-left:4px solid #6366F1;}
+
+/* WIZARD STEPS (sheets) */
+.ws-step{background:white;border-radius:10px;border:2px solid #E5E7EB;margin-bottom:10px;overflow:hidden;transition:border-color .2s;}
+.ws-step.active-step{border-color:#6366F1;}
+.ws-step-hdr{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;}
+.ws-step-hdr:hover{background:#F8FAFC;}
+.ws-num{min-width:28px;height:28px;border-radius:50%;background:#E5E7EB;color:#6B7280;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.ws-num.done{background:#10B981;color:white;}
+.ws-num.act{background:#6366F1;color:white;}
+.ws-step-title{flex:1;font-size:13px;font-weight:700;color:#111827;}
+.ws-chev{font-size:11px;color:#9CA3AF;transition:transform .2s;}
+.ws-chev.open{transform:rotate(180deg);}
+.ws-body{padding:0 18px 18px;}
+
+/* PPT LIST ITEM */
+.ppt-item{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #E5E7EB;}
+.ppt-item:last-child{border-bottom:none;}
+.ppt-info-title{font-size:13px;font-weight:700;color:#111827;}
+.ppt-info-sub{font-size:11px;color:#9CA3AF;margin-top:2px;word-break:break-all;}
+
+/* EMPTY STATE */
+.empty{text-align:center;padding:48px 20px;color:#9CA3AF;font-size:14px;}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .tabs-bar{padding:0 16px;}
+  .tab-panel{padding:20px 16px;}
+  .hdr{padding:0 16px;}
+  .grid2,.grid3{grid-template-columns:1fr;}
+  .summary-row{grid-template-columns:repeat(2,1fr);}
+  .q-opts{grid-template-columns:1fr;}
+}
+@media(max-width:480px){
+  .login-card{padding:32px 22px;}
+  .summary-row{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- PASSWORD GATE -->
+<div id="password-gate">
+  <div class="login-card" id="login-card">
+    <div class="login-icon">🛡️</div>
+    <h1>Habuild Admin</h1>
+    <p class="sub">Training System Control Panel</p>
+    <label for="login-name">Your Name *</label>
+    <input type="text" id="login-name" placeholder="Enter your name..." autocomplete="name" />
+    <label for="login-contact">Email or Mobile *</label>
+    <input type="text" id="login-contact" placeholder="Email or mobile number..." autocomplete="username" />
+    <label for="pw-input">Password *</label>
+    <input type="password" id="pw-input" placeholder="Enter password..." autocomplete="current-password" />
+    <button class="btn-login" id="login-btn">Login to Admin Panel</button>
+    <p class="login-err" id="login-err">Incorrect details. Please try again.</p>
+  </div>
+</div>
+
+<!-- ADMIN DASHBOARD -->
+<div id="admin-dashboard">
+
+  <!-- HEADER -->
+  <div class="hdr">
+    <div class="hdr-left">
+      <div class="hdr-badge">🛡️</div>
+      <div>
+        <h1>Admin Panel — <span>Habuild</span> Training</h1>
+        <div class="hdr-sub">Support Team Training Manager</div>
+      </div>
+    </div>
+    <div id="admin-identity" style="color:#9CA3AF;font-size:12px;text-align:right;line-height:1.4;"></div>
+    <button class="btn-logout" id="logout-btn">✕ Logout</button>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs-bar">
+    <button class="tab-btn active" data-tab="content">📁 Content</button>
+    <button class="tab-btn" data-tab="tests">📝 Tests</button>
+    <button class="tab-btn" data-tab="performance">📊 Performance</button>
+    <button class="tab-btn" data-tab="history">📋 History</button>
+  </div>
+
+  <!-- ================================================================
+       TAB 1: CONTENT
+       ================================================================ -->
+  <div class="tab-panel active" id="tab-content">
+
+    <!-- SECTION A: Pod PPTs -->
+    <div style="margin-bottom:32px;">
+      <div style="margin-bottom:16px;">
+        <div class="sec-title">📦 Pod Update Slides</div>
+        <div class="sec-sub">Add presentation slides for each pod's deployment cycle</div>
+      </div>
+
+      <!-- Add PPT Form -->
+      <div class="card" style="margin-bottom:16px;">
+        <div style="font-size:14px;font-weight:800;color:#111827;margin-bottom:16px;">➕ Add New Slides</div>
+        <div class="grid2">
+          <div class="fg">
+            <label>Pod *</label>
+            <select id="ppt-pod">
+              <option value="">Select pod...</option>
+              <option value="mobile">📱 Mobile &amp; TV</option>
+              <option value="experience">🫂 Experience</option>
+              <option value="beetu">🤖 Beetu</option>
+              <option value="crm">💬 CRM</option>
+              <option value="growth">🌱 Growth</option>
+              <option value="platform">⚙️ Platform</option>
+              <option value="insights">📊 Insights</option>
+              <option value="design">🎨 Design</option>
+              <option value="dayzero">🚀 Dayzero</option>
+              <option value="growth-techpix">🔗 Growth x Techpix</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label>Sprint *</label>
+            <select id="ppt-cycle">
+              <option value="">Select sprint...</option>
+              <option value="Apr 15 – Apr 28, 2026">Sprint 7: Apr 15–28, 2026 (Upcoming)</option>
+              <option value="Apr 1 – Apr 14, 2026" selected>Sprint 6: Apr 1–14, 2026 (Current)</option>
+              <option value="Mar 16 – Mar 31, 2026">Sprint 5: Mar 16–31, 2026</option>
+              <option value="Mar 1 – Mar 15, 2026">Sprint 4: Mar 1–15, 2026</option>
+              <option value="Feb 14 – Feb 28, 2026">Sprint 3: Feb 14–28, 2026</option>
+              <option value="Feb 1 – Feb 13, 2026">Sprint 2: Feb 1–13, 2026</option>
+              <option value="Jan 16 – Jan 31, 2026">Sprint 1: Jan 16–31, 2026</option>
+            </select>
+          </div>
+        </div>
+        <div class="fg">
+          <label>Paste any link *</label>
+          <input type="url" id="ppt-url" placeholder="Google Drive, Figma, Slides, any URL…" oninput="previewPptUrl()" />
+          <div class="helper">
+            Paste <strong>any</strong> link — Google Drive PDF, Google Slides, Figma, dev link, or any public URL.<br>
+            📄 <strong>PDF / Drive:</strong> will show embedded in the dashboard &nbsp;·&nbsp;
+            🔗 <strong>Figma / other:</strong> will show as an "Open Link" button<br>
+            <em>Can't upload files directly — use Google Drive to host files (upload → Share → Anyone with link → Copy link)</em>
+          </div>
+        </div>
+        <div id="ppt-embed-preview" style="display:none;background:#EEF2FF;border-radius:7px;padding:10px 14px;font-size:11px;color:#3730a3;margin-bottom:10px;word-break:break-all;"></div>
+        <div class="fg">
+          <label>Title (optional)</label>
+          <input type="text" id="ppt-title" placeholder="e.g. Beetu Demo — April 14 2026" />
+        </div>
+        <button class="btn btn-indigo" onclick="savePPT()">💾 Save Slides</button>
+        <div id="ppt-save-msg" style="margin-top:10px;font-size:13px;font-weight:600;min-height:18px;"></div>
+      </div>
+
+      <!-- Pod PPT List -->
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+          <div style="font-size:14px;font-weight:800;color:#111827;">📋 Saved Pod Slides</div>
+          <button class="btn btn-ghost btn-sm" onclick="renderPodPPTList()">🔄 Refresh</button>
+        </div>
+        <div id="pod-ppt-list"><div class="empty">No slides yet — add one above.</div></div>
+      </div>
+    </div>
+
+    <!-- SECTION B: WATI Training Library -->
+    <div style="margin-bottom:32px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+        <div>
+          <div class="sec-title">📚 WATI Training Slides</div>
+          <div class="sec-sub">Add training material for WATI topics — these appear in the Training tab for the team</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="toggleWATICategoryManager()">⚙️ Manage Categories</button>
+      </div>
+
+      <!-- WATI Category Manager (collapsed by default) -->
+      <div id="wati-cat-manager" style="display:none;" class="card" style="margin-bottom:16px;">
+        <div style="font-size:14px;font-weight:800;color:#111827;margin-bottom:14px;">⚙️ Manage WATI Categories</div>
+
+        <!-- Existing categories list -->
+        <div id="wati-cat-list" style="margin-bottom:16px;"></div>
+
+        <!-- Add new category form -->
+        <div style="border-top:2px solid #E5E7EB;padding-top:14px;">
+          <div style="font-size:12px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px;">Add New Category</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;">
+            <div class="fg" style="margin:0;flex:0 0 70px;">
+              <label>Icon</label>
+              <input type="text" id="wati-new-icon" placeholder="📋" style="width:70px;text-align:center;font-size:18px;" maxlength="4" />
+            </div>
+            <div class="fg" style="margin:0;flex:1;min-width:160px;">
+              <label>Category Name *</label>
+              <input type="text" id="wati-new-name" placeholder="e.g. Refund Handling SOP" />
+            </div>
+            <button class="btn btn-indigo btn-sm" onclick="addWATICategory()" style="margin-bottom:14px;">+ Add</button>
+          </div>
+          <div id="wati-cat-msg" style="font-size:12px;min-height:16px;margin-top:4px;"></div>
+        </div>
+      </div>
+
+      <div class="topic-grid" id="wati-topic-grid"><!-- rendered by JS --></div>
+    </div>
+
+    <!-- SECTION C: Auto-Generate Questions -->
+    <div>
+      <div style="margin-bottom:16px;">
+        <div class="sec-title">🤖 Auto-Generate Questions</div>
+        <div class="sec-sub">After adding a PPT, enter key facts from it to automatically create test questions</div>
+      </div>
+      <div class="card">
+        <div class="grid2" style="margin-bottom:14px;">
+          <div class="fg" style="margin-bottom:0;">
+            <label>Source</label>
+            <select id="gen-source">
+              <option value="">Select a pod or WATI topic...</option>
+              <optgroup label="Pod Updates">
+                <option value="mobile">📱 Mobile &amp; TV</option>
+                <option value="experience">🫂 Experience</option>
+                <option value="beetu">🤖 Beetu</option>
+                <option value="crm">💬 CRM</option>
+                <option value="growth">🌱 Growth</option>
+                <option value="platform">⚙️ Platform</option>
+                <option value="insights">📊 Insights</option>
+                <option value="design">🎨 Design</option>
+                <option value="dayzero">🚀 Dayzero</option>
+                <option value="growth-techpix">🔗 Growth x Techpix</option>
+              </optgroup>
+              <optgroup label="WATI Topics">
+                <option value="wati-flow">🔄 WATI Flow Basics</option>
+                <option value="wati-ticket">📋 Ticket Handling SOP</option>
+                <option value="wati-member">📱 Member Query Playbook</option>
+                <option value="wati-payment">💳 Payment Support Guide</option>
+                <option value="wati-escalation">🎯 Escalation Protocol</option>
+                <option value="wati-weekly">📊 Weekly Update Briefing</option>
+                <option value="wati-onboarding">🤝 Onboarding Checklist</option>
+                <option value="wati-quality">🛡️ Quality Control Standards</option>
+              </optgroup>
+            </select>
+          </div>
+          <div style="display:flex;align-items:flex-end;">
+            <div id="pool-count" class="q-pool-count" style="padding-bottom:2px;">Question pool: — questions</div>
+          </div>
+        </div>
+        <div class="fg">
+          <label>Key Facts from the PPT (one fact per line)</label>
+          <textarea id="gen-facts" rows="6" placeholder="e.g.&#10;Walk app is now on Google Play Store&#10;Hindi language support added for messages&#10;TV App QR login is coming soon"></textarea>
+        </div>
+        <button class="btn btn-indigo" onclick="generateQuestions()">Generate Questions →</button>
+
+        <!-- Generated questions area -->
+        <div id="gen-questions-area" style="display:none;margin-top:20px;">
+          <div style="font-size:14px;font-weight:800;color:#111827;margin-bottom:12px;">Review &amp; Edit Generated Questions</div>
+          <div id="gen-q-list"></div>
+          <button class="btn btn-green" style="margin-top:8px;" onclick="saveAllToPool()">✅ Save All to Question Pool</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /tab-content -->
+
+
+  <!-- ================================================================
+       TAB 2: TESTS
+       ================================================================ -->
+  <div class="tab-panel" id="tab-tests">
+
+    <!-- Active Test Banner -->
+    <div id="active-test-banner" class="banner banner-yellow" style="margin-bottom:20px;">
+      ⚠️ No active test — team cannot take a test yet.
+    </div>
+
+    <!-- Create Test Button + Form -->
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:12px;">
+      <div>
+        <div class="sec-title">📝 Test Papers</div>
+        <div class="sec-sub">Create test papers and set one as active for the team</div>
+      </div>
+      <button class="btn btn-indigo btn-lg" onclick="toggleCreateForm()">➕ Create New Test Paper</button>
+    </div>
+
+    <!-- Create/Edit Form (inline) -->
+    <div id="test-create-form" style="display:none;" class="card" style="margin-bottom:20px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+        <div style="font-size:15px;font-weight:800;color:#111827;" id="test-form-heading">Create New Test Paper</div>
+        <button class="btn btn-ghost btn-sm" onclick="closeCreateForm()">✕ Cancel</button>
+      </div>
+
+      <div class="fg">
+        <label>Test Name *</label>
+        <input type="text" id="tf-name" placeholder='e.g. "April 14 Weekly Test"' />
+      </div>
+      <div class="grid3">
+        <div class="fg">
+          <label>Total Marks</label>
+          <input type="number" id="tf-total" value="30" min="1" oninput="calcMarksPerQ()" />
+        </div>
+        <div class="fg">
+          <label>Number of Questions</label>
+          <input type="number" id="tf-numq" value="10" min="1" oninput="calcMarksPerQ()" />
+        </div>
+        <div class="fg">
+          <label>Marks per Question</label>
+          <input type="text" id="tf-mpq" readonly style="background:#F1F5F9;color:#10B981;font-weight:800;" value="3" />
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="fg">
+          <label>Question Type</label>
+          <div style="display:flex;gap:10px;">
+            <button id="tf-mcq-btn" onclick="setTfType('mcq')" style="flex:1;padding:11px;border:2px solid #6366F1;border-radius:8px;background:#EEF2FF;color:#3730a3;font-weight:700;font-size:13px;cursor:pointer;">Multiple Choice (MCQ)</button>
+            <button id="tf-desc-btn" onclick="setTfType('descriptive')" style="flex:1;padding:11px;border:2px solid #E5E7EB;border-radius:8px;background:white;color:#6B7280;font-weight:700;font-size:13px;cursor:pointer;">Descriptive</button>
+          </div>
+          <input type="hidden" id="tf-type" value="mcq" />
+        </div>
+        <div class="fg">
+          <label>Passing %</label>
+          <input type="number" id="tf-pass-pct" value="50" min="0" max="100" />
+        </div>
+      </div>
+
+      <!-- AI Generation -->
+      <div style="background:#F0F4FF;border:2px solid #C7D2FE;border-radius:12px;padding:18px 20px;margin-bottom:16px;">
+        <div style="font-size:14px;font-weight:800;color:#3730a3;margin-bottom:12px;">🤖 Generate Questions with AI</div>
+        <div style="display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end;">
+          <div class="fg" style="margin:0;">
+            <label>Select Source (Pod Update or WATI Training)</label>
+            <select id="ai-source-select" style="width:100%;padding:10px 12px;border:2px solid #C7D2FE;border-radius:8px;font-size:13px;outline:none;background:white;">
+              <option value="">— Choose source to generate questions from —</option>
+            </select>
+          </div>
+          <button class="btn btn-indigo" onclick="generateAIQuestions()" id="ai-gen-btn" style="height:42px;white-space:nowrap;">
+            ✨ Generate
+          </button>
+        </div>
+        <div id="ai-gen-status" style="margin-top:10px;font-size:13px;min-height:18px;"></div>
+        <div style="margin-top:8px;font-size:11px;color:#6366F1;opacity:.75;">
+          Shows all pods &amp; WATI topics · 📊 = has uploaded content · Questions auto-fill below
+        </div>
+      </div>
+
+      <!-- Questions editor -->
+      <div id="tf-questions-container"></div>
+      <button class="btn btn-ghost btn-sm" onclick="addManualQuestion()" style="margin-top:8px;">+ Add Question Manually</button>
+
+      <div style="display:flex;gap:12px;margin-top:20px;flex-wrap:wrap;">
+        <button class="btn btn-ghost" onclick="saveTest(false)">💾 Save as Draft</button>
+        <button class="btn btn-green" onclick="saveTest(true)">✅ Save &amp; Activate</button>
+      </div>
+      <input type="hidden" id="tf-edit-id" value="" />
+    </div>
+
+    <!-- Bulk Generate Bar -->
+    <div style="background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;padding:14px 18px;margin-bottom:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+      <div style="flex:1;min-width:200px;">
+        <div style="font-size:13px;font-weight:700;color:#065F46;">🤖 Auto-Generate Tests for All Uploaded Content</div>
+        <div style="font-size:12px;color:#6B7280;margin-top:2px;">Generates a draft test for every PPT and WATI topic that doesn't have one yet. API key required.</div>
+      </div>
+      <button class="btn btn-green" onclick="generateAllMissingTests()" id="bulk-gen-btn">⚡ Generate All Missing Tests</button>
+      <div id="bulk-gen-status" style="font-size:12px;color:#6B7280;"></div>
+    </div>
+
+    <!-- Test Library Table -->
+    <div class="tbl-wrap" style="margin-bottom:28px;">
+      <div class="tbl-scroll">
+        <div id="test-library-container">
+          <div class="empty">No test papers yet. Click "Create New Test Paper" to get started.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Training Lock -->
+    <div class="card">
+      <div style="font-size:15px;font-weight:800;color:#111827;margin-bottom:4px;">🔒 Training Lock</div>
+      <div style="font-size:13px;color:#6B7280;margin-bottom:16px;">When locked, the team sees a lock screen on the training dashboard and is asked to take the test instead. Unlock to restore normal access.</div>
+      <div class="lock-toggle">
+        <div id="lock-status-text" class="lock-status unlocked">● Training is UNLOCKED — team has full access</div>
+        <div style="display:flex;gap:10px;">
+          <button class="btn btn-red" onclick="setLock(true)">🔒 Lock Training</button>
+          <button class="btn btn-green" onclick="setLock(false)">🔓 Unlock Training</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /tab-tests -->
+
+
+  <!-- ================================================================
+       TAB 3: PERFORMANCE
+       ================================================================ -->
+  <div class="tab-panel" id="tab-performance">
+
+    <!-- Settings row -->
+    <div class="card" style="margin-bottom:20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+      <div style="font-size:13px;font-weight:700;color:#374151;">Passing Mark:</div>
+      <input type="number" id="perf-pass-pct" min="0" max="100" value="50" style="width:70px;padding:8px 10px;border:2px solid #E5E7EB;border-radius:7px;font-size:13px;outline:none;" />
+      <div style="font-size:13px;color:#6B7280;">%</div>
+      <button class="btn btn-indigo btn-sm" onclick="savePerfPassMark()">Save</button>
+      <div style="margin-left:auto;display:flex;gap:10px;flex-wrap:wrap;">
+        <select id="perf-test-filter" style="padding:8px 12px;border:2px solid #E5E7EB;border-radius:7px;font-size:13px;outline:none;" onchange="loadPerformanceData()">
+          <option value="all">All Tests</option>
+        </select>
+        <button class="btn btn-ghost btn-sm" onclick="loadPerformanceData()">🔄 Refresh</button>
+        <button class="btn btn-ghost btn-sm" onclick="downloadPerfCSV()">⬇️ CSV</button>
+      </div>
+    </div>
+
+    <!-- Cross-device sync notice -->
+    <div id="perf-no-sheet-banner" style="display:none;background:#FEF3C7;border:1px solid #FCD34D;border-radius:10px;padding:14px 18px;margin-bottom:16px;font-size:13px;color:#92400E;">
+      ⚠️ <strong>Results from other devices not visible yet.</strong> To collect results from all team members' phones, set up Google Sheets sync in the Performance tab → Cloud Backup section, then add <code>GOOGLE_SHEET_URL</code> as a Vercel environment variable.
+    </div>
+
+    <!-- Summary cards -->
+    <div class="summary-row">
+      <div class="sum-card"><div class="num" id="ps-100" style="color:#6366F1;">—</div><div class="lbl">🏆 100%</div></div>
+      <div class="sum-card"><div class="num" id="ps-90" style="color:#10B981;">—</div><div class="lbl">🥇 90–99%</div></div>
+      <div class="sum-card"><div class="num" id="ps-80" style="color:#F59E0B;">—</div><div class="lbl">🥈 80–89%</div></div>
+      <div class="sum-card"><div class="num" id="ps-below" style="color:#EF4444;">—</div><div class="lbl">❌ Below Passing</div></div>
+      <div class="sum-card"><div class="num" id="ps-trained" style="color:#6B7280;">—</div><div class="lbl">👁 Viewed Training</div></div>
+    </div>
+
+    <!-- Performance table -->
+    <div class="tbl-wrap">
+      <div class="tbl-scroll">
+        <div id="perf-table-container">
+          <div class="empty">Click <strong>Refresh</strong> to load performance data.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Optional: Cloud Backup (collapsed) -->
+    <div class="card" style="margin-top:28px;padding:0;overflow:hidden;">
+      <div class="collapsible-hdr" onclick="toggleCollapsible('sheets-section')">
+        <div>
+          <div class="collapsible-title">⚙️ Optional: Cloud Backup via Google Sheets</div>
+          <div class="collapsible-sub">Connect a Google Sheet to sync results across devices — not required for normal use</div>
+        </div>
+        <div class="collapsible-arrow" id="sheets-section-arrow">▼</div>
+      </div>
+      <div id="sheets-section-body" style="display:none;">
+        <div style="padding:0 20px 8px;">
+          <div style="background:#FEF3C7;border-radius:8px;padding:12px 16px;font-size:13px;color:#92400E;margin-bottom:16px;border-left:3px solid #F59E0B;">
+            <strong>Optional</strong> — the platform works fully without this. Only set up if you need cloud backup or cross-device results sync.
+          </div>
+
+          <div id="sheets-connected-banner" style="display:none;background:#D1FAE5;border-radius:10px;padding:14px 18px;margin-bottom:16px;display:none;align-items:center;gap:12px;">
+            <span style="font-size:22px;">✅</span>
+            <div style="flex:1;">
+              <div style="font-weight:800;color:#065F46;font-size:14px;">Google Sheets Connected!</div>
+              <div style="font-size:11px;color:#10B981;margin-top:2px;" id="sheets-url-display"></div>
+            </div>
+            <button onclick="disconnectSheet()" style="background:none;border:1px solid #10B981;color:#065F46;padding:6px 14px;border-radius:20px;font-size:12px;cursor:pointer;font-weight:700;">Change URL</button>
+          </div>
+
+          <div id="sheets-wizard-wrap">
+            <div class="ws-step" id="ws-1">
+              <div class="ws-step-hdr" onclick="toggleWS(1)">
+                <div class="ws-num done" id="wsn-1">1</div>
+                <div class="ws-step-title">Create a new Google Sheet</div>
+                <div class="ws-chev" id="wsc-1">▼</div>
+              </div>
+              <div class="ws-body" id="wsb-1">
+                <p style="color:#374151;font-size:13px;margin-bottom:14px;">Open Google Sheets and create a blank spreadsheet. Name it <strong>"Habuild Quiz Results"</strong>.</p>
+                <a href="https://sheets.new" target="_blank" class="btn btn-green" style="text-decoration:none;display:inline-flex;">📊 Open Google Sheets (new tab)</a>
+                <button class="btn btn-ghost btn-sm" style="margin-top:14px;display:block;" onclick="markWS(1)">I've created the sheet ✓</button>
+              </div>
+            </div>
+
+            <div class="ws-step" id="ws-2">
+              <div class="ws-step-hdr" onclick="toggleWS(2)">
+                <div class="ws-num" id="wsn-2">2</div>
+                <div class="ws-step-title">Open Apps Script inside that sheet</div>
+                <div class="ws-chev" id="wsc-2">▼</div>
+              </div>
+              <div class="ws-body" id="wsb-2" style="display:none;">
+                <p style="color:#374151;font-size:13px;margin-bottom:12px;">In your Google Sheet, click: <strong>Extensions → Apps Script</strong></p>
+                <button class="btn btn-ghost btn-sm" onclick="markWS(2)">Apps Script is open ✓</button>
+              </div>
+            </div>
+
+            <div class="ws-step" id="ws-3">
+              <div class="ws-step-hdr" onclick="toggleWS(3)">
+                <div class="ws-num" id="wsn-3">3</div>
+                <div class="ws-step-title">Copy &amp; paste the script</div>
+                <div class="ws-chev" id="wsc-3">▼</div>
+              </div>
+              <div class="ws-body" id="wsb-3" style="display:none;">
+                <p style="color:#374151;font-size:13px;margin-bottom:12px;">Select all code in Apps Script (Ctrl+A), delete it, then paste the script below.</p>
+                <button class="btn btn-indigo btn-sm" onclick="copyAppsScript()" id="copy-script-btn">📋 Copy Script</button>
+                <div id="copy-done-msg" style="display:none;color:#10B981;font-size:13px;font-weight:700;margin-top:8px;">✅ Copied! Paste in Apps Script, then press Ctrl+S to save.</div>
+                <button class="btn btn-ghost btn-sm" style="margin-top:12px;display:block;" onclick="markWS(3)">Script pasted &amp; saved ✓</button>
+              </div>
+            </div>
+
+            <div class="ws-step" id="ws-4">
+              <div class="ws-step-hdr" onclick="toggleWS(4)">
+                <div class="ws-num" id="wsn-4">4</div>
+                <div class="ws-step-title">Deploy as a Web App</div>
+                <div class="ws-chev" id="wsc-4">▼</div>
+              </div>
+              <div class="ws-body" id="wsb-4" style="display:none;">
+                <p style="color:#374151;font-size:13px;margin-bottom:12px;">Click <strong>Deploy → New deployment</strong>. Set: Type = Web App, Execute as = Me, Who has access = Anyone. Click Deploy and copy the Web App URL.</p>
+                <button class="btn btn-ghost btn-sm" onclick="markWS(4)">I have the Web App URL ✓</button>
+              </div>
+            </div>
+
+            <div class="ws-step" id="ws-5">
+              <div class="ws-step-hdr" onclick="toggleWS(5)">
+                <div class="ws-num" id="wsn-5">5</div>
+                <div class="ws-step-title">Paste the URL here &amp; save</div>
+                <div class="ws-chev" id="wsc-5">▼</div>
+              </div>
+              <div class="ws-body" id="wsb-5" style="display:none;">
+                <p style="color:#374151;font-size:13px;margin-bottom:12px;">Paste the Web App URL (starts with https://script.google.com/...):</p>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                  <input type="url" id="sheet-url-input" placeholder="https://script.google.com/macros/s/..." style="flex:1;min-width:200px;padding:10px 14px;border:2px solid #E5E7EB;border-radius:8px;font-size:13px;outline:none;" />
+                  <button class="btn btn-green" onclick="saveSheetUrl()">💾 Save &amp; Connect</button>
+                </div>
+                <div id="sheet-url-msg" style="margin-top:8px;font-size:13px;min-height:16px;"></div>
+              </div>
+            </div>
+          </div><!-- /sheets-wizard-wrap -->
+        </div>
+      </div>
+    </div><!-- /cloud backup card -->
+
+  </div><!-- /tab-performance -->
+
+  <!-- ================================================================
+       TAB 4: HISTORY
+       ================================================================ -->
+  <div class="tab-panel" id="tab-history">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:12px;">
+      <div>
+        <div class="sec-title">📋 Admin Action Log</div>
+        <div class="sec-sub">All actions taken by admins — who did what and when</div>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-ghost btn-sm" onclick="renderHistoryLog()">🔄 Refresh</button>
+        <button class="btn btn-red btn-sm" onclick="clearHistoryLog()">🗑 Clear Log</button>
+      </div>
+    </div>
+    <div id="history-log-container">
+      <div class="empty">No actions logged yet.</div>
+    </div>
+  </div><!-- /tab-history -->
+
+</div><!-- /admin-dashboard -->
+
+<!-- MEMBER REPORT CARD MODAL -->
+<div class="modal-overlay" id="report-modal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div class="modal-title" id="report-modal-title">Report Card</div>
+      <button class="modal-close" onclick="document.getElementById('report-modal').classList.remove('open')">&times;</button>
+    </div>
+    <div class="modal-body" id="report-modal-body"></div>
+  </div>
+</div>
+
+<!-- CONFIRM DIALOG -->
+<div class="confirm-overlay" id="confirm-overlay">
+  <div class="confirm-box">
+    <h3 id="confirm-title">Are you sure?</h3>
+    <p id="confirm-msg">This cannot be undone.</p>
+    <div class="confirm-actions">
+      <button class="btn btn-ghost" id="confirm-cancel">Cancel</button>
+      <button class="btn btn-red" id="confirm-ok">Yes, Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- APPS SCRIPT (hidden) -->
+<textarea id="apps-script-code" style="position:absolute;left:-9999px;top:-9999px;" readonly>function doPost(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var data = JSON.parse(e.postData.contents);
+  if (!data.action || data.action === 'saveResult') {
+    var sheet = ss.getSheetByName('Results');
+    if (!sheet) { sheet = ss.insertSheet('Results'); sheet.appendRow(['Timestamp','Name','Department','Mobile','Shift','Score','Total','Percentage','Pass_Fail','Test_Name','Date']); }
+    sheet.appendRow([new Date(), data.name, data.department, data.mobile, data.shift, data.score, data.total, data.percentage + '%', data.pass_fail, data.test_name, data.date]);
+  }
+  if (data.action === 'savePPT') {
+    var pptSheet = ss.getSheetByName('PPT_Config');
+    if (!pptSheet) { pptSheet = ss.insertSheet('PPT_Config'); pptSheet.appendRow(['pod','cycle','pdf_url','title','added']); }
+    var rows = pptSheet.getDataRange().getValues();
+    for (var i = rows.length-1; i >= 1; i--) { if (rows[i][0] === data.pod && rows[i][1] === data.cycle) pptSheet.deleteRow(i+1); }
+    pptSheet.appendRow([data.pod, data.cycle, data.pdf_url, data.title, data.added]);
+  }
+  if (data.action === 'setLock') {
+    var cfgSheet = ss.getSheetByName('Config');
+    if (!cfgSheet) { cfgSheet = ss.insertSheet('Config'); cfgSheet.appendRow(['key','value']); }
+    var cfgRows = cfgSheet.getDataRange().getValues();
+    var found = false;
+    for (var j = 1; j < cfgRows.length; j++) { if (cfgRows[j][0] === 'training_lock') { cfgSheet.getRange(j+1,2).setValue(data.value); found=true; break; } }
+    if (!found) cfgSheet.appendRow(['training_lock', data.value]);
+  }
+  return ContentService.createTextOutput(JSON.stringify({status:'ok'})).setMimeType(ContentService.MimeType.JSON);
+}
+function doGet(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var action = e.parameter.action || '';
+  if (action === 'getLock') {
+    var cfgSheet = ss.getSheetByName('Config');
+    if (!cfgSheet) return ContentService.createTextOutput(JSON.stringify({locked:false})).setMimeType(ContentService.MimeType.JSON);
+    var rows = cfgSheet.getDataRange().getValues();
+    for (var i=1; i<rows.length; i++) { if (rows[i][0] === 'training_lock') return ContentService.createTextOutput(JSON.stringify({locked: rows[i][1]==='locked'})).setMimeType(ContentService.MimeType.JSON); }
+    return ContentService.createTextOutput(JSON.stringify({locked:false})).setMimeType(ContentService.MimeType.JSON);
+  }
+  if (action === 'getPPTs') {
+    var pptSheet = ss.getSheetByName('PPT_Config');
+    if (!pptSheet) return ContentService.createTextOutput(JSON.stringify([])).setMimeType(ContentService.MimeType.JSON);
+    var data = pptSheet.getDataRange().getValues();
+    var result = [];
+    for (var k=1; k<data.length; k++) result.push({pod:data[k][0], cycle:data[k][1], pdf_url:data[k][2], title:data[k][3]});
+    return ContentService.createTextOutput(JSON.stringify(result)).setMimeType(ContentService.MimeType.JSON);
+  }
+  if (action === 'getPerformance') {
+    var resSheet = ss.getSheetByName('Results');
+    if (!resSheet) return ContentService.createTextOutput(JSON.stringify([])).setMimeType(ContentService.MimeType.JSON);
+    var resData = resSheet.getDataRange().getValues();
+    if (resData.length < 2) return ContentService.createTextOutput(JSON.stringify([])).setMimeType(ContentService.MimeType.JSON);
+    var rows = [];
+    for (var r=1; r<resData.length; r++) rows.push({timestamp:resData[r][0],name:resData[r][1],dept:resData[r][2],mobile:resData[r][3],shift:resData[r][4],score:resData[r][5],total:resData[r][6],percentage:resData[r][7],pass_fail:resData[r][8],test_name:resData[r][9],date:resData[r][10]});
+    return ContentService.createTextOutput(JSON.stringify(rows)).setMimeType(ContentService.MimeType.JSON);
+  }
+  return ContentService.createTextOutput('Habuild Training API').setMimeType(ContentService.MimeType.TEXT);
+}</textarea>
+
+<script>
+/* ================================================================
+   CONSTANTS
+   ================================================================ */
+var ADMIN_PW   = 'radheyradhey';
+
+var LS_SESSION = 'habuild_admin_session';
+var LS_PPT     = 'habuild_ppt_config';
+var LS_WATI    = 'habuild_wati_ppts';
+var LS_POOL    = 'habuild_question_pool';
+var LS_LIBRARY = 'habuild_test_library';
+var LS_CONFIG  = 'habuild_test_config';
+var LS_LOCK    = 'habuild_training_lock';
+var LS_RESULTS = 'habuild_all_results';
+var LS_VIEWS   = 'habuild_training_views';
+var LS_SHEET   = 'habuild_sheet_url';
+var LS_LOG        = 'habuild_admin_log';
+var LS_WATI_CATS  = 'habuild_wati_categories';
+
+var _confirmCb      = null;
+var _generatedQs    = [];
+var _tfQuestions    = [];
+var _perfRows       = [];
+
+/* ================================================================
+   WATI TOPICS CONFIG — editable, stored in localStorage
+   ================================================================ */
+var DEFAULT_WATI_TOPICS = [
+  { id:'wati-flow',       icon:'🔄', name:'WATI Flow Basics'         },
+  { id:'wati-ticket',     icon:'📋', name:'Ticket Handling SOP'       },
+  { id:'wati-member',     icon:'📱', name:'Member Query Playbook'     },
+  { id:'wati-payment',    icon:'💳', name:'Payment Support Guide'     },
+  { id:'wati-escalation', icon:'🎯', name:'Escalation Protocol'       },
+  { id:'wati-weekly',     icon:'📊', name:'Weekly Update Briefing'    },
+  { id:'wati-onboarding', icon:'🤝', name:'Onboarding Checklist'      },
+  { id:'wati-quality',    icon:'🛡️', name:'Quality Control Standards' }
+];
+
+function getWATITopics(){
+  return ls(LS_WATI_CATS) || DEFAULT_WATI_TOPICS;
+}
+function saveWATITopics(topics){
+  lsSave(LS_WATI_CATS, topics);
+}
+// Live reference — always use getWATITopics() instead of WATI_TOPICS directly
+var WATI_TOPICS = getWATITopics();
+
+// Descriptions used as context for AI when no external document is available
+var WATI_TOPIC_CONTEXT = {
+  'wati-flow':       'WATI is a WhatsApp Business API platform used by Habuild to communicate with members. This topic covers: creating and editing WATI flows, setting up triggers (keyword, button, webhook), building response templates, managing chatbot paths, and testing flows before going live. Support agents need to know how to diagnose broken flows, escalate WATI issues to the tech team, and explain to members why they are or aren\'t receiving automated messages.',
+  'wati-ticket':     'Ticket Handling SOP for Habuild support team: How to raise a ticket in the system, which category to tag it under (payment, technical, account, content), what information to collect from the member (name, phone, issue screenshot), SLA for resolution (Tier 1: 24h, Tier 2: 48h), how to escalate to L2, and how to close tickets correctly. Common ticket types: payment failure, subscription not activated, session link not working, app crash.',
+  'wati-member':     'Member Query Playbook for Habuild support. Common queries and standard answers: (1) Session link not received — type "link" to Beetu, (2) App crashing — update the app, (3) Payment done but membership not activated — collect screenshot, escalate, (4) Want to change session timing — explain fixed timing slots, (5) Requesting refund — follow refund policy (no refunds after 7 days), (6) Referral reward not credited — 48h processing time. Tone: warm, professional, in member\'s language.',
+  'wati-payment':    'Payment Support Guide for Habuild. Payment methods: UPI, Debit/Credit Card, Net Banking, Wallets. Common issues: (1) Payment deducted but membership not activated — check payment gateway, collect UTR number, escalate, (2) Double deduction — verify in payment portal, raise refund ticket, (3) Payment page not loading — clear cache, try different browser, (4) UPI failure — retry after 10 mins, (5) Subscription plan pricing — 12mo: ₹4,199, 6mo: ₹3,299, 3mo: ₹2,399. Escalation: all refunds to Finance team.',
+  'wati-escalation': 'Escalation Protocol for Habuild support team. L1 (Support Agent) handles: general queries, sending links, app guidance. Escalate to L2 (Tech) when: app bugs, payment gateway issues, data corruption. Escalate to L3 (Finance) when: refunds, billing errors, payment reconciliation. Escalate to Ops when: subscription pause requests, account merges, special cases. SLA: L1 response 2h, L2 resolution 48h. Always inform the member before escalating and give them a ticket number.',
+  'wati-weekly':     'How to read and use the Weekly Deployment Update (Demo Day summary): (1) Check "Deployed" section — these are live features you can refer members to, (2) Check "In Progress" — do NOT promise timeline to members, (3) Check "Coming Next" — do NOT commit to release dates, (4) Check support guide Q&A — use these verbatim when answering members, (5) FAQs section — updated with new common questions each cycle. Dashboard is at /demo-dashboard.html and updated every 15 days.',
+  'wati-onboarding': 'New support team member onboarding checklist: (1) Access setup — WATI dashboard login, Admin panel access (URL + password), WhatsApp group memberships, (2) Tool training — WATI flows overview, admin panel walkthrough, ticket system training, (3) Product knowledge — complete the training dashboard (all pods), take and pass the weekly test, (4) Shadowing — shadow senior agent for first 3 days, (5) Go-live — handle first 10 tickets with senior review, (6) Certification — pass the onboarding test with 80%+ to work independently.',
+  'wati-quality':    'QC Standards for Habuild support interactions: (1) Response time — first response within 2 hours during shift, (2) Language — match member\'s language (Hindi/English), (3) Tone — warm, empathetic, professional — never defensive, (4) Accuracy — verify information before sharing, do not guess, (5) Resolution — always confirm with member that issue is resolved before closing, (6) Escalation — do not hold a ticket for more than 4 hours without update to member, (7) Scoring — interactions rated 1-5 by lead; below 3 requires re-training. Common mistakes: wrong information about features, rude tone, closing tickets prematurely.'
+};
+
+/* ================================================================
+   AI SOURCE SELECT — dynamically built from saved PPTs + WATI
+   ================================================================ */
+function populateAISourceSelect(){
+  var sel=document.getElementById('ai-source-select');
+  if(!sel) return;
+  var current=sel.value;
+  sel.innerHTML='<option value="">— Choose source to generate questions from —</option>';
+
+  // ── Pod Updates ──
+  var ppts=ls(LS_PPT)||[];
+  var podsWithPPT={};
+  ppts.forEach(function(p){ podsWithPPT[p.pod]=p.title||p.cycle; });
+
+  var podGroup=document.createElement('optgroup');
+  podGroup.label='📦 Pod Updates';
+  var POD_ORDER=['mobile','experience','beetu','crm','growth','platform','insights','design','dayzero','growth-techpix'];
+  var POD_ICONS={mobile:'📱',experience:'🫂',beetu:'🤖',crm:'💬',growth:'🌱',platform:'⚙️',insights:'📊',design:'🎨',dayzero:'🚀','growth-techpix':'🔗'};
+  var POD_NAMES={mobile:'Mobile & TV',experience:'Experience',beetu:'Beetu',crm:'CRM',growth:'Growth',platform:'Platform',insights:'Insights',design:'Design',dayzero:'Dayzero','growth-techpix':'Growth x Techpix'};
+  POD_ORDER.forEach(function(pod){
+    var opt=document.createElement('option');
+    opt.value=pod;
+    var hasPPT=!!podsWithPPT[pod];
+    opt.textContent=(POD_ICONS[pod]||'')+(hasPPT?' 📊 ':' ')+(POD_NAMES[pod]||pod)+(hasPPT?' — PPT Available':'');
+    podGroup.appendChild(opt);
+  });
+  sel.appendChild(podGroup);
+
+  // ── WATI Training ──
+  var watiPpts=ls(LS_WATI)||[];
+  var watiWithMaterial={};
+  watiPpts.forEach(function(w){ watiWithMaterial[w.topic_id]=true; });
+
+  var watiGroup=document.createElement('optgroup');
+  watiGroup.label='📚 WATI Training';
+  getWATITopics().forEach(function(t){
+    var opt=document.createElement('option');
+    opt.value=t.id;
+    var hasMat=!!watiWithMaterial[t.id];
+    opt.textContent=t.icon+(hasMat?' 📄 ':' ')+t.name+(hasMat?' — Material Uploaded':'');
+    watiGroup.appendChild(opt);
+  });
+  sel.appendChild(watiGroup);
+
+  // Restore previous selection if still valid
+  if(current) sel.value=current;
+}
+
+/* ================================================================
+   UTILITIES
+   ================================================================ */
+function esc(s){ if(!s&&s!==0)return''; return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function ls(k){ try{ return JSON.parse(localStorage.getItem(k))||null; }catch(e){ return null; } }
+function lsSave(k,v){ localStorage.setItem(k,JSON.stringify(v)); }
+
+var _toastTimer=null;
+function showToast(msg,type){
+  var t=document.getElementById('toast');
+  t.textContent=msg; t.className='toast '+(type||'info')+' show';
+  if(_toastTimer)clearTimeout(_toastTimer);
+  _toastTimer=setTimeout(function(){t.classList.remove('show');},3000);
+}
+
+function driveUrlToEmbed(url){
+  if(!url)return url;
+  var m=url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+  return m ? 'https://drive.google.com/file/d/'+m[1]+'/preview' : url;
+}
+
+/* ================================================================
+   PASSWORD GATE
+   ================================================================ */
+(function(){
+  // Check for existing session in localStorage
+  try{
+    var saved=JSON.parse(localStorage.getItem(LS_SESSION)||'null');
+    if(saved&&saved.name&&saved.contact){showDashboard();return;}
+  }catch(e){}
+
+  var nameInp=document.getElementById('login-name');
+  var contactInp=document.getElementById('login-contact');
+  var pwInp=document.getElementById('pw-input');
+  var btn=document.getElementById('login-btn');
+  var err=document.getElementById('login-err');
+  var card=document.getElementById('login-card');
+
+  function attempt(){
+    var name=(nameInp.value||'').trim();
+    var contact=(contactInp.value||'').trim();
+    var pw=(pwInp.value||'').trim();
+    [nameInp,contactInp,pwInp].forEach(function(el){el.classList.remove('err');});
+    var ok=true;
+    if(!name){nameInp.classList.add('err');ok=false;}
+    if(!contact){contactInp.classList.add('err');ok=false;}
+    if(pw!==ADMIN_PW){pwInp.classList.add('err');ok=false;}
+    if(!ok){
+      err.textContent=pw!==ADMIN_PW?'Incorrect password. Please try again.':'Please fill in all fields.';
+      err.classList.add('show');
+      card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+      setTimeout(function(){[nameInp,contactInp,pwInp].forEach(function(el){el.classList.remove('err');});},700);
+      return;
+    }
+    var session={name:name,contact:contact,loginTime:new Date().toISOString()};
+    localStorage.setItem(LS_SESSION,JSON.stringify(session));
+    err.classList.remove('show');
+    logAdminAction('Logged in');
+    showDashboard();
+  }
+  btn.addEventListener('click',attempt);
+  pwInp.addEventListener('keydown',function(e){if(e.key==='Enter')attempt();});
+})();
+
+function getAdminSession(){
+  try{return JSON.parse(localStorage.getItem(LS_SESSION)||'null');}catch(e){return null;}
+}
+
+function showDashboard(){
+  document.getElementById('password-gate').style.display='none';
+  document.getElementById('admin-dashboard').style.display='block';
+  var session=getAdminSession();
+  var idEl=document.getElementById('admin-identity');
+  if(idEl&&session){
+    idEl.innerHTML='<strong style="color:white;">'+esc(session.name)+'</strong><br>'+esc(session.contact);
+  }
+  initDashboard();
+}
+
+document.getElementById('logout-btn').addEventListener('click',function(){
+  logAdminAction('Logged out');
+  localStorage.removeItem(LS_SESSION);
+  document.getElementById('admin-dashboard').style.display='none';
+  document.getElementById('password-gate').style.display='flex';
+  document.getElementById('pw-input').value='';
+  var nameInp=document.getElementById('login-name');
+  var contactInp=document.getElementById('login-contact');
+  if(nameInp)nameInp.value='';
+  if(contactInp)contactInp.value='';
+  document.getElementById('login-err').classList.remove('show');
+});
+
+/* ================================================================
+   HISTORY / AUDIT LOG
+   ================================================================ */
+function logAdminAction(action){
+  var session=getAdminSession();
+  var log=ls(LS_LOG)||[];
+  log.unshift({
+    action:action,
+    name:session?session.name:'Unknown',
+    contact:session?session.contact:'',
+    time:new Date().toISOString()
+  });
+  if(log.length>200)log=log.slice(0,200); // keep last 200 entries
+  lsSave(LS_LOG,log);
+}
+
+var ACTION_ICONS={
+  'Logged in':'🔑','Logged out':'🚪',
+  'Test activated':'▶','Test disabled':'⏹',
+  'Test saved':'💾','Test deleted':'🗑',
+  'PPT saved':'📁','WATI slides saved':'📚',
+  'PPT deleted':'🗑'
+};
+function getActionIcon(action){
+  for(var key in ACTION_ICONS){if(action.indexOf(key)>-1)return ACTION_ICONS[key];}
+  return '📝';
+}
+
+function renderHistoryLog(){
+  var log=ls(LS_LOG)||[];
+  var el=document.getElementById('history-log-container');
+  if(!el)return;
+  if(!log.length){
+    el.innerHTML='<div class="empty">No actions logged yet. Admin actions will appear here.</div>';
+    return;
+  }
+  var rows=log.map(function(entry){
+    var dt=entry.time?new Date(entry.time):null;
+    var dateStr=dt?dt.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})+' '+dt.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'—';
+    var icon=getActionIcon(entry.action||'');
+    return '<tr>'+
+      '<td>'+icon+' '+esc(entry.action)+'</td>'+
+      '<td style="font-weight:700;color:#111827;">'+esc(entry.name)+'</td>'+
+      '<td style="color:#6B7280;">'+esc(entry.contact)+'</td>'+
+      '<td style="font-size:12px;color:#9CA3AF;">'+esc(dateStr)+'</td>'+
+    '</tr>';
+  }).join('');
+  el.innerHTML='<div class="tbl-wrap"><div class="tbl-scroll"><table class="tbl">'+
+    '<thead><tr><th>Action</th><th>Admin</th><th>Contact</th><th>Time</th></tr></thead>'+
+    '<tbody>'+rows+'</tbody></table></div></div>';
+}
+
+function clearHistoryLog(){
+  openConfirm('Clear History Log?','This will permanently delete all logged admin actions.',function(){
+    localStorage.removeItem(LS_LOG);
+    renderHistoryLog();
+    showToast('History log cleared.','info');
+  });
+}
+
+/* ================================================================
+   TABS
+   ================================================================ */
+document.querySelectorAll('.tab-btn').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    document.querySelectorAll('.tab-btn').forEach(function(b){b.classList.remove('active');});
+    document.querySelectorAll('.tab-panel').forEach(function(p){p.classList.remove('active');});
+    btn.classList.add('active');
+    document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
+    if(btn.dataset.tab==='performance') loadPerformanceData();
+    if(btn.dataset.tab==='tests') populateAISourceSelect();
+    if(btn.dataset.tab==='history') renderHistoryLog();
+  });
+});
+
+function switchAdminTab(tabName){
+  document.querySelectorAll('.tab-btn').forEach(function(b){b.classList.remove('active');});
+  document.querySelectorAll('.tab-panel').forEach(function(p){p.classList.remove('active');});
+  var btn=document.querySelector('.tab-btn[data-tab="'+tabName+'"]');
+  if(btn) btn.classList.add('active');
+  var panel=document.getElementById('tab-'+tabName);
+  if(panel) panel.classList.add('active');
+  if(tabName==='tests') populateAISourceSelect();
+}
+
+/* ================================================================
+   PRE-LOADED TESTS (hand-written from known pod content)
+   ================================================================ */
+function initPreloadedTests(){
+  var lib = getLib();
+  if(lib.length > 0) return; // already has tests, don't overwrite
+
+  var tests = [
+    {
+      id:'tp_preload_mobile',
+      name:'Mobile & TV Pod — Sprint 6 (Apr 1–14)',
+      type:'product', totalMarks:30, passPct:50, status:'draft',
+      createdAt: new Date().toISOString(), autoGenerated:true,
+      questions:[
+        {question:'What new app was launched on the Google Play Store in this sprint?', options:['A. Water Reminder App','B. Walk App','C. TV App','D. Nidra App'], correct:'B', explanation:'The Walk App is now live on Google Play Store. Members can search "Habuild Walk" to download it.'},
+        {question:'What crash issue was fixed for Android users in this sprint?', options:['A. App not opening','B. Video not playing','C. Poster download crash','D. Login crash'], correct:'C', explanation:'The Android poster download crash was fixed — members can now download posters from the Habuild App without crashes.'},
+        {question:'What security feature was removed from the YE App?', options:['A. Two-factor authentication','B. Password complexity check','C. Location permission check','D. Jailbroken device check'], correct:'D', explanation:'The jailbroken check was removed — the app no longer blocks content on compromised phones.'},
+        {question:'What new login method is being developed for the TV App?', options:['A. OTP login','B. QR code login','C. Fingerprint login','D. Email magic link'], correct:'B', explanation:'QR Login is in progress for the TV App — members will scan a QR code to log in.'},
+        {question:'A member says the app was blocking content on their phone. What should you tell them?', options:['A. Their account is suspended','B. They need to upgrade their plan','C. The restriction was removed — ask them to update the app','D. They must use a different device'], correct:'C', explanation:'The jailbroken security check has been removed. Ask the member to update their app to the latest version.'},
+        {question:'A member asks where to download the Walk App. What is the correct answer?', options:['A. App Store only','B. Habuild website','C. Google Play Store','D. Not available yet'], correct:'C', explanation:'The Walk App is available on the Google Play Store. Members can search "Habuild Walk" to find it.'},
+        {question:'An international member says session timings are showing incorrectly. What is the status?', options:['A. It is by design','B. The member needs to change timezone settings','C. The backend team is actively fixing this bug','D. Only TV app is affected'], correct:'C', explanation:'This is a known international timezone bug. Backend team is fixing it. Ask the member to check session timings on the website in the meantime.'},
+        {question:'Which of the following is coming in the NEXT sprint?', options:['A. Walk App launch','B. Poster crash fix','C. Appsflyer for Marketing','D. Jailbroken check removal'], correct:'C', explanation:'Appsflyer for Marketing is listed as coming next sprint. The other three were already deployed this sprint.'},
+        {question:'What is the Water Reminder App designed for?', options:['A. Tracking workout water intake','B. Sending hydration reminders to members','C. Monitoring trainer water breaks','D. Replacing the Walk App'], correct:'B', explanation:'The Water Reminder App is a standalone app for hydration reminders — it is currently being built.'},
+        {question:'If a member says poster downloads are still crashing after the fix, what should you do?', options:['A. Refund their subscription','B. Ask them to use iOS instead','C. Collect their app version and escalate','D. Tell them posters are not available'], correct:'C', explanation:'Ask the member to update the app first. If the issue persists, collect their app version number and escalate to the tech team.'}
+      ]
+    },
+    {
+      id:'tp_preload_beetu',
+      name:'Beetu Pod — Sprint 6 (Apr 1–14)',
+      type:'product', totalMarks:30, passPct:50, status:'draft',
+      createdAt: new Date().toISOString(), autoGenerated:true,
+      questions:[
+        {question:'What is Beetu\'s response rate for new paid users as of Apr 6–12?', options:['A. 74.2%','B. 96.8%','C. 88.8%','D. 100%'], correct:'C', explanation:'Beetu\'s response rate for new paid users is 88.8% with 96.8% accuracy (Apr 6–12).'},
+        {question:'What can old paid users now get from Beetu by typing "link"?', options:['A. Their subscription details','B. Their session link','C. A renewal offer','D. A WhatsApp message'], correct:'B', explanation:'Old paid users can now type "link" and Beetu will send them the session link directly. Daily answers jumped from ~57 to ~1,807.'},
+        {question:'What types of scores does Beetu give in food photo analysis?', options:['A. Calorie count only','B. Protein and carbs only','C. Protein, carbs, fat, and fiber','D. Fat and sugar only'], correct:'C', explanation:'Beetu\'s Nutrition Analysis Phase 3 provides macro scoring: protein, carbs, fat, and fiber.'},
+        {question:'What is the rate limit for Beetu\'s food photo analysis?', options:['A. 5/hour, 20/day','B. 1/hour, 5/day','C. 3/hour, 12/day','D. Unlimited'], correct:'C', explanation:'Members can use Beetu\'s nutrition analysis 3 times per hour, maximum 12 times per day.'},
+        {question:'What new filter was added to the admin panel this sprint?', options:['A. City-wise filter','B. India vs NRI filter','C. Paid vs Free filter','D. Age group filter'], correct:'B', explanation:'Teams can now filter users by India vs NRI segments for targeted follow-ups and QC checks.'},
+        {question:'A member paid using a different number and Beetu doesn\'t recognise their payment. What happens?', options:['A. Beetu rejects the payment','B. The member must call support','C. Beetu asks for confirmation or screenshot, then escalates','D. Nothing — member must repay'], correct:'C', explanation:'Beetu checks the registered number. If different, it asks for confirmation or a payment screenshot. If still unresolved, it escalates to support automatically.'},
+        {question:'What is Beetu\'s uptime as of the latest metrics?', options:['A. 95%','B. 98.5%','C. 99.1%','D. 100%'], correct:'D', explanation:'Beetu\'s tech health shows 100% uptime with 0% errors.'},
+        {question:'A member asks if Beetu can analyse their food photo. What should you tell them?', options:['A. No, Beetu only handles queries','B. Yes, send a food photo and get macro scores — limit 3/hour','C. Only for paid members with annual plan','D. This feature is coming soon'], correct:'B', explanation:'Members can share a food photo with Beetu and get macro scores. It is allergy-aware and gives Indian-localized recommendations. Limit: 3/hour, 12/day.'},
+        {question:'What was Beetu\'s daily answer count before the old paid user session link fix?', options:['A. 500','B. 1,000','C. 57','D. 200'], correct:'C', explanation:'Before the fix, Beetu only answered ~57 session link queries per day. After fix, it jumped to ~1,807.'},
+        {question:'Which Beetu features are currently Live in Staging (not yet in production)?', options:['A. Nutrition analysis and NRI filter','B. Payment screenshot handling and pending user resources','C. Session link access and food photo analysis','D. All features are in production'], correct:'B', explanation:'Smarter payment screenshot handling and resource access for pending free challenge users are in Staging — coming soon to production.'}
+      ]
+    },
+    {
+      id:'tp_preload_growth',
+      name:'Growth Pod — Habuild Meetup Sprint 6 (Apr 1–14)',
+      type:'product', totalMarks:30, passPct:50, status:'draft',
+      createdAt: new Date().toISOString(), autoGenerated:true,
+      questions:[
+        {question:'What was fixed on the Habuild Meetup confirmation screen in Sprint 6?', options:['A. Button color','B. Celebration animation now shows correctly','C. Page loading speed','D. OTP delivery'], correct:'B', explanation:'The celebration animation was fixed — it now correctly shows when a user completes sign-up.'},
+        {question:'What can admins now export as a CSV from the Habuild Meetup platform?', options:['A. WhatsApp message logs','B. Payment records only','C. User list and location data','D. Event schedules'], correct:'C', explanation:'Admins can now export the full user list and location data as a CSV file in one click.'},
+        {question:'How can admins now handle location approval requests?', options:['A. By opening each request individually','B. By emailing the operations team','C. Directly from the admin table — approve or reject inline','D. Only via the mobile app'], correct:'C', explanation:'Location requests can now be approved or rejected directly from the admin table — no need to open each one individually.'},
+        {question:'How many WhatsApp notification templates were refreshed in Sprint 6?', options:['A. 5','B. 8','C. 10','D. 12'], correct:'C', explanation:'All 10 WhatsApp notification templates were updated with new content in Sprint 6.'},
+        {question:'What is the technical foundation laid in Sprint 6 designed to enable?', options:['A. Running Habuild on iOS','B. Running multiple products from one platform','C. Offline usage of the app','D. International payments'], correct:'B', explanation:'The full technical foundation was laid to run multiple products (Habuild Meetup, MDNIY, etc.) from one platform — each with its own branding, WhatsApp messages, and event types.'},
+        {question:'Which two major features are coming in Sprint 7 (Apr 15–28) for Habuild Meetup?', options:['A. CSV export and QR check-in','B. Full multi-product setup and user data capture tool','C. Dark mode and push notifications','D. WhatsApp templates and location map'], correct:'B', explanation:'Sprint 7 will deliver: (1) Full multi-product setup going live, (2) User data capture tool for richer metadata collection.'},
+        {question:'What data will the Sprint 7 user data capture tool collect from users?', options:['A. Device type and app version','B. Session attendance and streaks','C. Pincode, address, and other metadata','D. Payment method and plan type'], correct:'C', explanation:'The user data capture tool will collect richer metadata: pincode, address, and other details — foundation for smarter targeting and outreach.'},
+        {question:'A user asks why they didn\'t see the celebration animation after signing up. What do you tell them?', options:['A. The feature doesn\'t exist','B. It was a bug fixed in Sprint 6 — ask them to try again','C. They need to reinstall the app','D. Only premium users see the animation'], correct:'B', explanation:'This was a bug fixed in Sprint 6. The animation now shows correctly. If still not showing after retry, collect their details and escalate.'},
+        {question:'When will the WhatsApp template management page be fully active?', options:['A. It is already fully active','B. Sprint 8','C. Sprint 7','D. Next quarter'], correct:'C', explanation:'The admin page to manage WhatsApp templates was built in Sprint 6 but will be fully active in Sprint 7.'},
+        {question:'A user says their location request is still pending. What should you tell them?', options:['A. Location requests are no longer accepted','B. They must resubmit the request','C. It will be reviewed and they will get a WhatsApp notification once processed','D. Location approval takes 7 business days'], correct:'C', explanation:'Location requests are reviewed by the admin team. Once approved or rejected, the user receives a WhatsApp notification.'}
+      ]
+    }
+  ];
+
+  tests.push({
+    id:'tp_preload_experience',
+    name:'Experience Pod — Sprint 6 (Apr 1–14)',
+    type:'product', totalMarks:30, passPct:50, status:'draft',
+    createdAt: new Date().toISOString(), autoGenerated:true,
+    questions:[
+      {question:'What was changed in the Manual Payment Flow for New Plan Categories?', options:['A. Payment now requires OTP verification','B. All plan categories now show in the payment modal, not just YE plans','C. Payment modal was removed','D. Only annual plans are now available'], correct:'B', explanation:'Plan category was added to the manual payment modal. Previously it only showed YE plans — now it fetches plans according to the selected plan category.'},
+      {question:'What does the Bot Request Filter do when it detects a bot user-agent?', options:['A. Blocks the request and shows a CAPTCHA','B. Redirects to internal page with no campaign processing or attendance tracking','C. Sends an alert to the support team','D. Charges a penalty to the account'], correct:'B', explanation:'If a bot user-agent is detected, the request is redirected to an internal page — no campaign processing and no member attendance issues are triggered.'},
+      {question:'What is the status of Paid International User Onboarding — Timezone Capture?', options:['A. On Production','B. Cancelled','C. On Testing','D. Coming next sprint'], correct:'C', explanation:'International members\' timezone capture is currently On Testing — not yet live in production.'},
+      {question:'What does the Admin Controls for Outside Screen feature allow?', options:['A. Admins can lock team members out of the app','B. Admins can configure all session screen controls from one place','C. Admins can view outside session attendance only','D. Admins can send push notifications'], correct:'B', explanation:'Admin can now configure all session screen controls (data) in one place through the admin panel UI.'},
+      {question:'What fix was implemented in Email Campaigns Release to handle AWS SES rate limiting?', options:['A. Emails are now sent in batches manually','B. Email campaigns were paused','C. Retries and delays were added','D. A different email provider was used'], correct:'C', explanation:'Email campaigns and single-send APIs were released with retries and delays implemented to deal with AWS SES rate limiting.'},
+      {question:'An international member says their session timings are wrong. What should you tell them?', options:['A. The issue is fixed — ask them to update the app','B. This is by design — international timings are different','C. Timezone capture is on testing — ask them to update timezone in profile settings manually','D. Ask them to switch to the website instead'], correct:'C', explanation:'Timezone capture for international members is On Testing. Until fully live, guide them to manually update their timezone in their profile settings.'},
+      {question:'A member from a corporate account (CBI/VM) says their gift days are missing. What do you do?', options:['A. Tell them gift days are not available','B. Gift days for corporate users were added this sprint — escalate with account details if still missing','C. Ask them to buy additional days','D. Inform them this is a billing issue only ops can fix'], correct:'B', explanation:'Gift days for corporate users (CBI and VM) were added this sprint. If still missing, collect their account details and escalate to the ops team.'},
+      {question:'What does Attendance Tracker Emoji configuration allow admins to do?', options:['A. Send emoji reactions to members\' attendance','B. Configure emojis based on a date range in the attendance tracker','C. Add emoji stickers to session recordings','D. Disable attendance tracking for specific dates'], correct:'B', explanation:'Date range based attendance tracker emoji configuration is now live — admins can set emojis for attendance based on specific date ranges.'},
+      {question:'Which of these was a tech fix deployed this sprint?', options:['A. New payment gateway integration','B. Dark mode for admin panel','C. Bug fixes for SE and MoA outside session attendance','D. New notification sound'], correct:'C', explanation:'Bug fixes for SE and MoA outside-session attendance were deployed as a tech optimisation fix this sprint.'},
+      {question:'What was added for members with link redirection issues?', options:['A. A new help center page','B. Link redirection fixes for MoA INT members and paid member free sessions','C. A WhatsApp message explaining the issue','D. All links were removed and replaced with app deep links'], correct:'B', explanation:'Link redirection was fixed for MoA INT members and also for paid members accessing free sessions.'}
+    ]
+  });
+
+  tests.push({
+    id:'tp_preload_crm',
+    name:'CRM Pod — Sprint 6 (Apr 1–14)',
+    type:'product', totalMarks:30, passPct:50, status:'draft',
+    createdAt: new Date().toISOString(), autoGenerated:true,
+    questions:[
+      {question:'What percentage of all chats is being handled on CRM this sprint?', options:['A. 95.5%','B. 88.8%','C. 99.97%','D. 73%'], correct:'C', explanation:'CRM is handling 99.97% of all chats this sprint — up +0.01% compared to the last sprint.'},
+      {question:'How many Automated Sessions did CRM run this sprint?', options:['A. 57','B. 110','C. 340','D. 1,807'], correct:'B', explanation:'CRM ran 110 automated sessions this sprint — a massive increase of +378% compared to the last sprint.'},
+      {question:'What is the percentage change in Automated Sessions vs last sprint?', options:['A. +10%','B. +100%','C. -3.33%','D. +378%'], correct:'D', explanation:'Automated Sessions grew by +378% compared to last sprint (from very low to 110 sessions).'},
+      {question:'What is the keyword response count for CRM this sprint?', options:['A. 73,82,507 (~89%)','B. 1,00,000 (~50%)','C. 50,00,000 (~75%)','D. 10,00,000 (~95%)'], correct:'A', explanation:'CRM had 73,82,507 keyword responses (~89%) this sprint — down -3.33% from last sprint.'},
+      {question:'What percentage of chats does WATI handle?', options:['A. 1.27%','B. 3.45%','C. 6.45%','D. 10%'], correct:'C', explanation:'WATI handles 6.45% of chats. CRM handles 3.45% and Beetu handles 1.27%.'},
+      {question:'Which of the following is coming in the next sprint for CRM?', options:['A. Automated payment reminders','B. Quick reply categories','C. Member health score','D. Referral tracking'], correct:'B', explanation:'Introduction of quick reply categories is one of the planned enhancements coming in the next sprint.'},
+      {question:'What improvement to WATI server management is coming next sprint?', options:['A. WATI will be shut down','B. WATI server reassignment — single and bulk','C. WATI will be merged with CRM','D. A new WATI chatbot will be launched'], correct:'B', explanation:'WATI server reassignment (single and bulk) is a planned enhancement for the next sprint.'},
+      {question:'What Phase 2 feature is planned for the Member Info Panel?', options:['A. Phase 2 of Payments','B. Phase 2 of Forms','C. Phase 2 of Chat History','D. Phase 2 of Member Profiles'], correct:'B', explanation:'Delivery of Phase 2 of Forms in the Member Info Panel is a planned upcoming enhancement.'},
+      {question:'What validation is being added to prevent incorrect workflow triggers?', options:['A. Validation before sending WhatsApp messages','B. Validation before running the free journey flow','C. Validation before processing payments','D. Validation before creating admin accounts'], correct:'B', explanation:'Adding validation before running the free journey flow is a planned enhancement to improve the support team and member UX.'},
+      {question:'A member says they aren\'t receiving responses on WhatsApp. What is the first thing to check?', options:['A. Whether their subscription is active','B. Whether their number is correctly registered and they haven\'t blocked Habuild\'s WhatsApp','C. Whether their app is updated','D. Whether the CRM is down'], correct:'B', explanation:'CRM is handling 99.97% of chats this sprint. If a member isn\'t getting responses, check their number is correctly registered and that they haven\'t blocked Habuild\'s WhatsApp number.'}
+    ]
+  });
+
+  saveLib(tests);
+}
+
+/* ================================================================
+   INIT DASHBOARD
+   ================================================================ */
+function initDashboard(){
+  initPreloadedTests();
+  renderPodPPTList();
+  renderWATIGrid();
+  updatePoolCount();
+  renderTestLibrary();
+  renderActiveBanner();
+  populateAISourceSelect();
+  initLockUI();
+  loadTestConfig();
+  initConfirm();
+  // init sheets wizard
+  var saved=localStorage.getItem(LS_SHEET);
+  if(saved) showSheetConnected(saved);
+  else openWS(1);
+}
+
+/* ================================================================
+   COLLAPSIBLE
+   ================================================================ */
+function toggleCollapsible(id){
+  var body=document.getElementById(id+'-body');
+  var arrow=document.getElementById(id+'-arrow');
+  if(!body)return;
+  var open=body.style.display!=='none';
+  body.style.display=open?'none':'';
+  if(arrow) arrow.classList.toggle('open',!open);
+}
+
+/* ================================================================
+   PPT MANAGER (Pod Updates)
+   ================================================================ */
+var POD_LABELS={mobile:'📱 Mobile & TV',experience:'🫂 Experience',beetu:'🤖 Beetu',crm:'💬 CRM',growth:'🌱 Growth',platform:'⚙️ Platform',insights:'📊 Insights',design:'🎨 Design',dayzero:'🚀 Dayzero','growth-techpix':'🔗 Growth x Techpix'};
+
+/* Detect what kind of link was pasted */
+function detectLinkType(url){
+  if(!url) return 'link';
+  if(/drive\.google\.com/.test(url))           return 'google_drive';
+  if(/docs\.google\.com\/presentation/.test(url)) return 'google_slides';
+  if(/docs\.google\.com/.test(url))            return 'google_doc';
+  if(/figma\.com/.test(url))                   return 'figma';
+  if(/\.pdf(\?|$)/i.test(url))                 return 'pdf';
+  return 'link'; // generic URL — will open in new tab
+}
+
+var LINK_TYPE_LABELS={
+  google_drive: '📄 Google Drive PDF — will embed',
+  google_slides:'📊 Google Slides — will embed',
+  google_doc:   '📝 Google Doc — will embed',
+  figma:        '🎨 Figma — will open in new tab',
+  pdf:          '📄 Direct PDF — will embed',
+  link:         '🔗 External link — will open in new tab'
+};
+
+/* Convert URL to an embeddable URL based on type */
+function toEmbedUrl(url, type){
+  if(type==='google_drive'){
+    var m=url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+    return m ? 'https://drive.google.com/file/d/'+m[1]+'/preview' : url;
+  }
+  if(type==='google_slides'){
+    return url.replace(/\/edit[^?]*(\?.*)?$/,'/embed?start=false&loop=false&delayms=3000');
+  }
+  if(type==='google_doc'){
+    return url.replace(/\/edit[^?]*(\?.*)?$/,'/preview');
+  }
+  return url; // pdf, figma, link — use as-is
+}
+
+function previewPptUrl(){
+  var url=document.getElementById('ppt-url').value.trim();
+  var el=document.getElementById('ppt-embed-preview');
+  if(!url){el.style.display='none';return;}
+  var type=detectLinkType(url);
+  var embed=toEmbedUrl(url,type);
+  var label=LINK_TYPE_LABELS[type]||'🔗 Link';
+  el.innerHTML='<strong>Detected:</strong> '+label+(embed!==url ? '<br><small style="color:#6B7280;word-break:break-all;">Embed: '+embed+'</small>':'');
+  el.style.display='block';
+}
+
+function savePPT(){
+  var pod=document.getElementById('ppt-pod').value;
+  var cycle=document.getElementById('ppt-cycle').value.trim();
+  var url=document.getElementById('ppt-url').value.trim();
+  var title=document.getElementById('ppt-title').value.trim();
+  var msg=document.getElementById('ppt-save-msg');
+  if(!pod||!cycle||!url){msg.style.color='#EF4444';msg.textContent='⚠️ Please fill in Pod, Cycle, and link.';return;}
+  var type=detectLinkType(url);
+  var embed=toEmbedUrl(url,type);
+  var entry={pod:pod,cycle:cycle,original_url:url,pdf_url:embed,link_type:type,title:title||(pod+' — '+cycle),added:new Date().toISOString()};
+  var ppts=ls(LS_PPT)||[];
+  var idx=ppts.findIndex(function(p){return p.pod===pod&&p.cycle===cycle;});
+  if(idx>-1)ppts[idx]=entry; else ppts.push(entry);
+  lsSave(LS_PPT,ppts);
+  var sheetUrl=localStorage.getItem(LS_SHEET);
+  if(sheetUrl)fetch(sheetUrl,{method:'POST',body:JSON.stringify({action:'savePPT',pod:entry.pod,cycle:entry.cycle,pdf_url:entry.pdf_url,title:entry.title,added:entry.added})}).catch(function(){});
+  logAdminAction('PPT saved: '+(POD_LABELS[pod]||pod)+' — '+cycle);
+  msg.style.color='#10B981'; msg.textContent='✅ Slides saved! Team will see them on the dashboard.';
+  document.getElementById('ppt-pod').value='';
+  document.getElementById('ppt-cycle').value='';
+  document.getElementById('ppt-url').value='';
+  document.getElementById('ppt-title').value='';
+  document.getElementById('ppt-embed-preview').style.display='none';
+  renderPodPPTList();
+  populateAISourceSelect();
+  autoGenerateAndSave(pod, entry.title || ((POD_LABELS[pod]||pod) + ' — ' + cycle));
+}
+
+function renderPodPPTList(){
+  var ppts=ls(LS_PPT)||[];
+  var el=document.getElementById('pod-ppt-list');
+  if(!ppts.length){el.innerHTML='<div class="empty">No slides yet — add one above.</div>';return;}
+  el.innerHTML=ppts.map(function(p,i){
+    return '<div class="ppt-item">'+
+      '<div><div class="ppt-info-title">'+(POD_LABELS[p.pod]||p.pod)+' &nbsp;·&nbsp; '+esc(p.cycle)+'</div>'+
+      '<div class="ppt-info-sub">'+esc(p.title)+'</div></div>'+
+      '<div style="display:flex;gap:8px;flex-shrink:0;">'+
+        '<button class="btn btn-ghost btn-sm" onclick="window.open(\''+esc(p.pdf_url)+'\',\'_blank\')">👁 Preview</button>'+
+        '<button class="btn btn-indigo btn-sm" onclick="createTestFromSource(\''+esc(p.pod)+'\',\''+esc((POD_LABELS[p.pod]||p.pod)+' — '+p.cycle)+'\')" title="Generate test from this PPT">✨ Create Test</button>'+
+        '<button class="btn btn-red btn-sm" onclick="deletePPT('+i+')">✕</button>'+
+      '</div></div>';
+  }).join('');
+}
+
+function deletePPT(i){
+  openConfirm('Remove Slides?','This will remove the slides from the dashboard.',function(){
+    var ppts=ls(LS_PPT)||[];
+    ppts.splice(i,1);
+    lsSave(LS_PPT,ppts);
+    renderPodPPTList();
+    showToast('Slides removed.','info');
+  });
+}
+
+/* ================================================================
+   WATI CATEGORY MANAGER
+   ================================================================ */
+function toggleWATICategoryManager(){
+  var el=document.getElementById('wati-cat-manager');
+  if(!el)return;
+  var open=el.style.display!=='none';
+  el.style.display=open?'none':'block';
+  if(!open) renderWATICatList();
+}
+
+function renderWATICatList(){
+  var topics=getWATITopics();
+  var el=document.getElementById('wati-cat-list');
+  if(!el)return;
+  if(!topics.length){el.innerHTML='<div style="color:#9CA3AF;font-size:13px;">No categories yet.</div>';return;}
+  el.innerHTML=topics.map(function(t,i){
+    return '<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #F1F5F9;" id="wati-cat-row-'+i+'">'+
+      '<input type="text" value="'+esc(t.icon||'')+'" id="wcat-icon-'+i+'" style="width:48px;text-align:center;font-size:16px;padding:6px;border:2px solid #E5E7EB;border-radius:7px;font-family:inherit;" maxlength="4" />'+
+      '<input type="text" value="'+esc(t.name)+'" id="wcat-name-'+i+'" style="flex:1;padding:7px 10px;border:2px solid #E5E7EB;border-radius:7px;font-size:13px;font-family:inherit;" />'+
+      '<button class="btn btn-ghost btn-sm" onclick="saveWATICat('+i+')">💾</button>'+
+      '<button class="btn btn-red btn-sm" onclick="deleteWATICat('+i+')">✕</button>'+
+    '</div>';
+  }).join('');
+}
+
+function saveWATICat(i){
+  var topics=getWATITopics();
+  var icon=(document.getElementById('wcat-icon-'+i)||{}).value||'📋';
+  var name=((document.getElementById('wcat-name-'+i)||{}).value||'').trim();
+  if(!name){showToast('Category name cannot be empty.','error');return;}
+  topics[i].icon=icon;
+  topics[i].name=name;
+  saveWATITopics(topics);
+  WATI_TOPICS=getWATITopics();
+  renderWATIGrid();
+  renderWATICatList();
+  logAdminAction('WATI category updated: '+name);
+  showToast('Category updated.','success');
+}
+
+function deleteWATICat(i){
+  var topics=getWATITopics();
+  var name=topics[i].name;
+  openConfirm('Delete Category?','This will remove "'+name+'" from WATI topics. Saved slides for this topic will remain.',function(){
+    topics.splice(i,1);
+    saveWATITopics(topics);
+    WATI_TOPICS=getWATITopics();
+    renderWATIGrid();
+    renderWATICatList();
+    logAdminAction('WATI category deleted: '+name);
+    showToast('Category deleted.','info');
+  });
+}
+
+function addWATICategory(){
+  var icon=(document.getElementById('wati-new-icon')||{}).value||'📋';
+  var name=((document.getElementById('wati-new-name')||{}).value||'').trim();
+  var msg=document.getElementById('wati-cat-msg');
+  if(!name){msg.style.color='#EF4444';msg.textContent='⚠️ Category name is required.';return;}
+  var topics=getWATITopics();
+  var id='wati-custom-'+Date.now();
+  topics.push({id:id,icon:icon,name:name});
+  saveWATITopics(topics);
+  WATI_TOPICS=getWATITopics();
+  document.getElementById('wati-new-icon').value='';
+  document.getElementById('wati-new-name').value='';
+  msg.style.color='#10B981';msg.textContent='✅ Category "'+name+'" added!';
+  setTimeout(function(){msg.textContent='';},3000);
+  renderWATIGrid();
+  renderWATICatList();
+  populateAISourceSelect();
+  logAdminAction('WATI category added: '+name);
+  showToast('Category added: '+name,'success');
+}
+
+/* ================================================================
+   WATI TRAINING LIBRARY
+   ================================================================ */
+function renderWATIGrid(){
+  var watiPpts=ls(LS_WATI)||[];
+  var topics=getWATITopics();
+  WATI_TOPICS=topics; // keep in sync
+  var grid=document.getElementById('wati-topic-grid');
+  grid.innerHTML=topics.map(function(t){
+    var saved=watiPpts.find(function(w){return w.topic_id===t.id;});
+    return '<div class="topic-card" id="tc-'+t.id+'">'+
+      '<div class="topic-card-top"><span class="topic-icon">'+t.icon+'</span><span class="topic-name">'+esc(t.name)+'</span></div>'+
+      '<div class="topic-status '+(saved?'has-slides':'no-slides')+'" id="ts-'+t.id+'">'+
+        (saved ? 'Material added ✓' : 'No material')+
+      '</div>'+
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;">'+
+        '<button class="btn btn-ghost btn-sm" onclick="toggleTopicForm(\''+t.id+'\')">'+
+          (saved?'✏️ Change':'➕ Add Material')+
+        '</button>'+
+        (saved?'<button class="btn btn-indigo btn-sm" onclick="createTestFromSource(\''+t.id+'\',\''+esc(t.name)+'\')" title="Generate test from this WATI topic">✨ Create Test</button>':'')+
+      '</div>'+
+      '<div class="topic-inline-form" id="tif-'+t.id+'">'+
+        '<div class="fg" style="margin-bottom:6px;">'+
+          '<label>Paste any link (PDF, Doc, Slides, Figma, or any URL)</label>'+
+          '<input type="url" id="tif-url-'+t.id+'" placeholder="https://drive.google.com/file/d/.../view" oninput="previewWATIUrl(\''+t.id+'\')" />'+
+          '<div id="tif-preview-'+t.id+'" style="margin-top:4px;font-size:12px;color:#6366F1;display:none;"></div>'+
+        '</div>'+
+        '<div style="display:flex;gap:8px;">'+
+          '<button class="btn btn-indigo btn-sm" onclick="saveWATISlides(\''+t.id+'\',\''+esc(t.name)+'\')">Save</button>'+
+          '<button class="btn btn-ghost btn-sm" onclick="toggleTopicForm(\''+t.id+'\')">Cancel</button>'+
+        '</div>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+}
+
+function toggleTopicForm(id){
+  var form=document.getElementById('tif-'+id);
+  if(!form)return;
+  var open=form.style.display==='block';
+  // close all first
+  getWATITopics().forEach(function(t){
+    var f=document.getElementById('tif-'+t.id);
+    if(f) f.style.display='none';
+  });
+  if(!open) form.style.display='block';
+}
+
+function previewWATIUrl(topicId){
+  var url=(document.getElementById('tif-url-'+topicId)||{}).value||'';
+  var el=document.getElementById('tif-preview-'+topicId);
+  if(!el) return;
+  if(!url){el.style.display='none';return;}
+  var type=detectLinkType(url);
+  el.textContent='Detected: '+(LINK_TYPE_LABELS[type]||type);
+  el.style.display='block';
+}
+
+function saveWATISlides(topicId,topicName){
+  var urlEl=document.getElementById('tif-url-'+topicId);
+  var url=urlEl?urlEl.value.trim():'';
+  if(!url){showToast('Please enter a link.','error');return;}
+  var type=detectLinkType(url);
+  var embed=toEmbedUrl(url,type);
+  var watiPpts=ls(LS_WATI)||[];
+  var idx=watiPpts.findIndex(function(w){return w.topic_id===topicId;});
+  var entry={topic_id:topicId,topic_name:topicName,pdf_url:embed,original_url:url,link_type:type};
+  if(idx>-1)watiPpts[idx]=entry; else watiPpts.push(entry);
+  lsSave(LS_WATI,watiPpts);
+  logAdminAction('WATI slides saved: '+topicName);
+  showToast('Saved for: '+topicName,'success');
+  renderWATIGrid();
+  populateAISourceSelect();
+  autoGenerateAndSave(topicId, topicName);
+}
+
+/* ================================================================
+   AUTO-GENERATE & SAVE ON UPLOAD (triggered after savePPT / saveWATISlides)
+   ================================================================ */
+async function autoGenerateAndSave(sourceId, sourceName) {
+  var isWATI = sourceId.startsWith('wati-');
+  var content = '', pod = sourceName;
+
+  if (isWATI) {
+    content = (typeof WATI_TOPIC_CONTEXT !== 'undefined' && WATI_TOPIC_CONTEXT[sourceId]) || ('WATI Training Topic: ' + sourceName);
+    var watiPpts = ls(LS_WATI) || [];
+    var mat = watiPpts.find(function(w) { return w.topic_id === sourceId; });
+    if (mat && mat.original_url) content += '\n\nTraining document: ' + mat.original_url;
+  } else {
+    var allContent = {};
+    try { allContent = JSON.parse(localStorage.getItem('habuild_pod_content')) || {}; } catch(e) {}
+    content = allContent[sourceId] || '';
+    if (!content) {
+      var ppts = ls(LS_PPT) || [];
+      var ppt = ppts.find(function(p) { return p.pod === sourceId; });
+      if (ppt) content = 'Pod: ' + (POD_LABELS[sourceId] || sourceId) + '\nCycle: ' + ppt.cycle + '\nTitle: ' + ppt.title + '\nThis is a Habuild fitness app pod update. Generate relevant support team questions about this feature area.';
+    }
+    if (!content) return;
+  }
+
+  showToast('⏳ Auto-generating test questions from uploaded material...', 'info');
+
+  try {
+    var resp = await fetch('/api/generate-questions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ content: content, numQuestions: 10, podName: pod, isWATI: isWATI })
+    });
+    var data = await resp.json();
+    if (!resp.ok || data.error || !Array.isArray(data.questions) || !data.questions.length) return;
+
+    var today = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+    var testName = sourceName + ' — Auto ' + today;
+    var lib = getLib();
+    var id = 'tp_auto_' + Date.now();
+    var paper = {
+      id: id,
+      name: testName,
+      type: isWATI ? 'wati' : 'product',
+      totalMarks: data.questions.length * 3,
+      numQuestions: data.questions.length,
+      passPct: 50,
+      questions: data.questions,
+      status: 'draft',
+      createdAt: new Date().toISOString(),
+      autoGenerated: true
+    };
+    lib.push(paper);
+    saveLib(lib);
+    renderTestLibrary();
+    showToast('✅ Test auto-generated: "' + testName + '" — go to Tests tab to review & activate.', 'success');
+  } catch(e) {
+    // silently fail — auto-generation is best-effort
+  }
+}
+
+async function generateAllMissingTests() {
+  var statusEl = document.getElementById('bulk-gen-status');
+  var btn = document.getElementById('bulk-gen-btn');
+  var ppts = ls(LS_PPT) || [];
+  var watiPpts = ls(LS_WATI) || [];
+  var lib = getLib();
+
+  // Collect all sources that don't have a test yet
+  var todo = [];
+  ppts.forEach(function(p) {
+    var label = (POD_LABELS[p.pod] || p.pod) + ' — ' + p.cycle;
+    var hasTest = lib.some(function(t) { return t.name && t.name.indexOf(POD_LABELS[p.pod] || p.pod) > -1; });
+    if (!hasTest) todo.push({ sourceId: p.pod, sourceName: label });
+  });
+  watiPpts.forEach(function(w) {
+    var hasTest = lib.some(function(t) { return t.name && t.name.indexOf(w.topic_name) > -1; });
+    if (!hasTest) todo.push({ sourceId: w.topic_id, sourceName: w.topic_name });
+  });
+
+  if (!todo.length) {
+    showToast('All uploaded content already has tests generated!', 'info');
+    if (statusEl) statusEl.textContent = '✅ All content already has tests.';
+    return;
+  }
+
+  btn.disabled = true;
+  for (var i = 0; i < todo.length; i++) {
+    if (statusEl) statusEl.textContent = 'Generating ' + (i + 1) + ' of ' + todo.length + ': ' + todo[i].sourceName + '…';
+    await autoGenerateAndSave(todo[i].sourceId, todo[i].sourceName);
+    await new Promise(function(r) { setTimeout(r, 1500); }); // space out API calls
+  }
+  btn.disabled = false;
+  if (statusEl) statusEl.textContent = '✅ Done! ' + todo.length + ' tests generated.';
+  renderTestLibrary();
+}
+
+/* ================================================================
+   AUTO-GENERATE QUESTIONS
+   ================================================================ */
+function shuffleAndFix(q){
+  // shuffle options, keep track of correct
+  var letters=['A','B','C','D'];
+  var correctText=q.options[0]; // fact is always index 0 before shuffle
+  // Fisher-Yates shuffle
+  var opts=q.options.slice();
+  for(var i=opts.length-1;i>0;i--){
+    var j=Math.floor(Math.random()*(i+1));
+    var tmp=opts[i];opts[i]=opts[j];opts[j]=tmp;
+  }
+  var newCorrectIdx=opts.indexOf(correctText);
+  q.options=opts;
+  q.correct=letters[newCorrectIdx];
+  return q;
+}
+
+function generateQuestions(){
+  var source=document.getElementById('gen-source').value;
+  var facts=document.getElementById('gen-facts').value.trim().split('\n').map(function(l){return l.trim();}).filter(function(l){return l.length>0;});
+  if(!source){showToast('Please select a source.','error');return;}
+  if(!facts.length){showToast('Please enter at least one fact.','error');return;}
+  var now=Date.now();
+  _generatedQs=facts.map(function(fact,i){
+    var q={
+      id:now+i,
+      source:source,
+      question:'Which of the following is correct about the latest update?',
+      options:[fact,'This feature is still in development','This was available before this update','This applies only to admin users'],
+      correct:'A',
+      explanation:fact
+    };
+    return shuffleAndFix(q);
+  });
+  renderGeneratedQuestions();
+}
+
+function renderGeneratedQuestions(){
+  var area=document.getElementById('gen-questions-area');
+  var list=document.getElementById('gen-q-list');
+  if(!_generatedQs.length){area.style.display='none';return;}
+  area.style.display='block';
+  var letters=['A','B','C','D'];
+  list.innerHTML=_generatedQs.map(function(q,i){
+    var optsHtml=q.options.map(function(opt,li){
+      return '<div><div class="q-opt-lbl">Option '+letters[li]+'</div>'+
+        '<input type="text" id="gq-opt-'+i+'-'+li+'" value="'+esc(opt)+'" /></div>';
+    }).join('');
+    return '<div class="q-card">'+
+      '<div class="q-card-hdr">'+
+        '<div class="q-card-num">Question '+(i+1)+'</div>'+
+        '<button class="btn btn-red btn-sm" onclick="removeGenQ('+i+')">✕ Remove</button>'+
+      '</div>'+
+      '<textarea id="gq-text-'+i+'" rows="2">'+esc(q.question)+'</textarea>'+
+      '<div class="q-opts">'+optsHtml+'</div>'+
+      '<div class="q-ans-row">Correct Answer: '+
+        '<select id="gq-ans-'+i+'">'+
+          letters.map(function(l){return '<option value="'+l+'"'+(q.correct===l?' selected':'')+'>'+l+'</option>';}).join('')+
+        '</select>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+}
+
+function removeGenQ(i){
+  collectGenQs();
+  _generatedQs.splice(i,1);
+  renderGeneratedQuestions();
+}
+
+function collectGenQs(){
+  var letters=['A','B','C','D'];
+  _generatedQs.forEach(function(q,i){
+    var tEl=document.getElementById('gq-text-'+i);
+    if(tEl)q.question=tEl.value;
+    q.options=letters.map(function(_,li){
+      var el=document.getElementById('gq-opt-'+i+'-'+li);
+      return el?el.value:q.options[li];
+    });
+    var aEl=document.getElementById('gq-ans-'+i);
+    if(aEl)q.correct=aEl.value;
+  });
+}
+
+function saveAllToPool(){
+  if(!_generatedQs.length){showToast('No questions to save.','error');return;}
+  collectGenQs();
+  var pool=ls(LS_POOL)||[];
+  _generatedQs.forEach(function(q){pool.push(q);});
+  lsSave(LS_POOL,pool);
+  showToast(_generatedQs.length+' questions saved to pool!','success');
+  _generatedQs=[];
+  document.getElementById('gen-questions-area').style.display='none';
+  document.getElementById('gen-facts').value='';
+  updatePoolCount();
+}
+
+function updatePoolCount(){
+  var pool=ls(LS_POOL)||[];
+  var el=document.getElementById('pool-count');
+  if(el) el.textContent='Question pool: '+pool.length+' questions';
+}
+
+/* ================================================================
+   TEST LIBRARY
+   ================================================================ */
+function getLib(){ return ls(LS_LIBRARY)||[]; }
+function saveLib(lib){ lsSave(LS_LIBRARY,lib); }
+
+function renderTestLibrary(){
+  var lib=getLib();
+  var el=document.getElementById('test-library-container');
+  if(!lib.length){
+    el.innerHTML='<div class="empty">No test papers yet. Click "Create New Test Paper" to get started.</div>';
+    return;
+  }
+  var rows=lib.map(function(t,i){
+    var date=t.createdAt?new Date(t.createdAt).toLocaleDateString():'—';
+    var status=t.status==='active'?'<span class="badge badge-green">● Active</span>':'<span class="badge badge-grey">Draft</span>';
+    var actions=(t.status==='active'
+      ?'<button class="btn btn-red btn-sm" style="margin-right:4px;" onclick="disableTest()">⏹ Disable</button>'
+      :'<button class="btn btn-green btn-sm" style="margin-right:4px;" onclick="setActiveTest(\''+t.id+'\')">▶ Set Active</button>')+
+      '<button class="btn btn-ghost btn-sm" style="margin-right:4px;" onclick="editTest(\''+t.id+'\')">Edit</button>'+
+      '<button class="btn btn-red btn-sm" onclick="deleteTest(\''+t.id+'\')">Delete</button>';
+    return '<tr>'+
+      '<td>'+esc(t.name)+'</td>'+
+      '<td style="text-align:center;">'+t.totalMarks+'</td>'+
+      '<td style="text-align:center;">'+(t.questions?t.questions.length:t.numQuestions||0)+'</td>'+
+      '<td style="text-align:center;">'+(t.passPct||50)+'%</td>'+
+      '<td>'+status+'</td>'+
+      '<td style="font-size:12px;color:#6B7280;">'+date+'</td>'+
+      '<td style="white-space:nowrap;">'+actions+'</td>'+
+    '</tr>';
+  }).join('');
+  el.innerHTML='<table class="tbl">'+
+    '<thead><tr>'+
+      '<th>Name</th><th>Marks</th><th>Questions</th><th>Pass %</th><th>Status</th><th>Created</th><th>Actions</th>'+
+    '</tr></thead>'+
+    '<tbody>'+rows+'</tbody>'+
+  '</table>';
+}
+
+function renderActiveBanner(){
+  var lib=getLib();
+  var active=lib.find(function(t){return t.status==='active';});
+  var banner=document.getElementById('active-test-banner');
+  if(!banner)return;
+  if(active){
+    banner.className='banner banner-blue';
+    banner.innerHTML='📝 <strong>Active Test:</strong> '+esc(active.name)+' — '+active.totalMarks+' marks · '+(active.questions?active.questions.length:active.numQuestions||0)+' questions &nbsp; <button onclick="disableTest()" style="background:#EF4444;color:white;border:none;padding:4px 12px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;">⏹ Disable Test</button>';
+  } else {
+    banner.className='banner banner-yellow';
+    banner.innerHTML='⚠️ No active test — team sees "No test available" on the quiz page.';
+  }
+}
+
+function disableTest(){
+  var lib=getLib();
+  lib.forEach(function(t){t.status='draft';});
+  saveLib(lib);
+  localStorage.removeItem(LS_CONFIG);
+  renderTestLibrary();
+  renderActiveBanner();
+  logAdminAction('Test disabled');
+  showToast('Test disabled — team will see "No test available".','info');
+}
+
+function setActiveTest(id){
+  var lib=getLib();
+  lib.forEach(function(t){t.status=(t.id===id)?'active':'draft';});
+  saveLib(lib);
+  var t=lib.find(function(x){return x.id===id;});
+  if(t){
+    var cfg=ls(LS_CONFIG)||{};
+    cfg.test_name=t.name;
+    cfg.num_questions=t.questions?t.questions.length:(t.numQuestions||0);
+    cfg.total_marks=t.totalMarks;
+    cfg.marks_per_q=cfg.num_questions>0?Math.round(t.totalMarks/cfg.num_questions):1;
+    cfg.pass_pct=t.passPct||50;
+    cfg.questions=t.questions;
+    cfg.type=t.type;
+    lsSave(LS_CONFIG,cfg);
+  }
+  renderTestLibrary();
+  renderActiveBanner();
+  logAdminAction('Test activated: '+( lib.find(function(x){return x.id===id;})||{name:'Unknown'}).name);
+  showToast('Test set as active! Team can now take it.','success');
+}
+
+function deleteTest(id){
+  var delTarget=getLib().find(function(t){return t.id===id;});
+  openConfirm('Delete Test Paper?','This will permanently delete this test paper.',function(){
+    var lib=getLib().filter(function(t){return t.id!==id;});
+    saveLib(lib);
+    renderTestLibrary();
+    renderActiveBanner();
+    logAdminAction('Test deleted: '+(delTarget?delTarget.name:'Unknown'));
+    showToast('Test paper deleted.','info');
+  });
+}
+
+/* ================================================================
+   CREATE / EDIT TEST FORM
+   ================================================================ */
+/* Open Tests tab, open create form, pre-select source, and prompt to generate */
+function createTestFromSource(sourceId, suggestedName){
+  switchAdminTab('tests');
+  // Open the create form
+  document.getElementById('tf-edit-id').value='';
+  document.getElementById('test-form-heading').textContent='Create New Test Paper';
+  document.getElementById('tf-name').value=suggestedName?suggestedName+' — '+(new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})):'';
+  document.getElementById('tf-total').value='30';
+  document.getElementById('tf-numq').value='10';
+  document.getElementById('tf-mpq').value='3';
+  document.getElementById('tf-pass-pct').value='50';
+  setTfType('mcq');
+  _tfQuestions=[];
+  document.getElementById('tf-questions-container').innerHTML='';
+  document.getElementById('test-create-form').style.display='block';
+  // Pre-select source after select is populated
+  populateAISourceSelect();
+  setTimeout(function(){
+    var sel=document.getElementById('ai-source-select');
+    if(sel&&sourceId) sel.value=sourceId;
+    var statusEl=document.getElementById('ai-gen-status');
+    if(statusEl){statusEl.style.color='#6366F1';statusEl.textContent='Source pre-selected. Click ✨ Generate to create questions.';}
+    document.getElementById('test-create-form').scrollIntoView({behavior:'smooth',block:'start'});
+  }, 100);
+}
+
+function toggleCreateForm(){
+  var form=document.getElementById('test-create-form');
+  var open=form.style.display!=='none';
+  if(open){closeCreateForm();}
+  else {
+    document.getElementById('tf-edit-id').value='';
+    document.getElementById('test-form-heading').textContent='Create New Test Paper';
+    document.getElementById('tf-name').value='';
+    document.getElementById('tf-total').value='30';
+    document.getElementById('tf-numq').value='10';
+    document.getElementById('tf-mpq').value='3';
+    document.getElementById('tf-pass-pct').value='50';
+    setTfType('mcq');
+    _tfQuestions=[];
+    document.getElementById('tf-questions-container').innerHTML='';
+    form.style.display='block';
+    form.scrollIntoView({behavior:'smooth'});
+  }
+}
+
+function closeCreateForm(){
+  document.getElementById('test-create-form').style.display='none';
+  _tfQuestions=[];
+}
+
+function setTfType(type){
+  document.getElementById('tf-type').value=type;
+  var mcqBtn=document.getElementById('tf-mcq-btn');
+  var descBtn=document.getElementById('tf-desc-btn');
+  if(type==='mcq'){
+    mcqBtn.style.borderColor='#6366F1';mcqBtn.style.background='#EEF2FF';mcqBtn.style.color='#3730a3';
+    descBtn.style.borderColor='#E5E7EB';descBtn.style.background='white';descBtn.style.color='#6B7280';
+  } else {
+    descBtn.style.borderColor='#6366F1';descBtn.style.background='#EEF2FF';descBtn.style.color='#3730a3';
+    mcqBtn.style.borderColor='#E5E7EB';mcqBtn.style.background='white';mcqBtn.style.color='#6B7280';
+  }
+}
+
+function calcMarksPerQ(){
+  var total=parseInt(document.getElementById('tf-total').value,10)||0;
+  var numQ=parseInt(document.getElementById('tf-numq').value,10)||1;
+  document.getElementById('tf-mpq').value=numQ>0?(total/numQ).toFixed(1):'—';
+}
+
+/* ================================================================
+   AI QUESTION GENERATION
+   ================================================================ */
+async function generateAIQuestions(){
+  var source=document.getElementById('ai-source-select').value;
+  var numQ=parseInt(document.getElementById('tf-numq').value,10)||10;
+  var statusEl=document.getElementById('ai-gen-status');
+  var btn=document.getElementById('ai-gen-btn');
+
+  if(!source){
+    statusEl.style.color='#EF4444';
+    statusEl.textContent='⚠️ Please select a source (pod or WATI topic) first.';
+    return;
+  }
+
+
+  var isWATI=source.startsWith('wati-');
+  var content='', pod=source;
+
+  if(isWATI){
+    // WATI topic — use predefined context + any uploaded material info
+    var topic=WATI_TOPICS.find(function(t){return t.id===source;});
+    if(!topic){statusEl.style.color='#EF4444';statusEl.textContent='⚠️ Unknown WATI topic.';return;}
+    pod=topic.name;
+    content=WATI_TOPIC_CONTEXT[source]||('WATI Training Topic: '+topic.name+' — For Habuild WhatsApp support team.');
+    var watiPpts=ls(LS_WATI)||[];
+    var mat=watiPpts.find(function(w){return w.topic_id===source;});
+    if(mat&&mat.original_url){
+      content+='\n\nTraining document available at: '+mat.original_url;
+    }
+  } else {
+    // Pod — get content from localStorage (extracted by training dashboard)
+    var allContent={};
+    try{allContent=JSON.parse(localStorage.getItem('habuild_pod_content'))||{};}catch(e){}
+    content=allContent[source]||'';
+    // Fallback: check if PPT is saved, use its title as context
+    if(!content){
+      var ppts=ls(LS_PPT)||[];
+      var ppt=ppts.find(function(p){return p.pod===source;});
+      if(ppt){
+        content='Pod: '+(POD_LABELS[source]||source)+'\nCycle: '+ppt.cycle+'\nTitle: '+ppt.title+'\nThis pod presented updates for the cycle '+ppt.cycle+'. Please generate questions that test support team knowledge about the pod\'s typical features and common member queries for a fitness app like Habuild.';
+      }
+    }
+    if(!content){
+      statusEl.style.color='#F59E0B';
+      statusEl.innerHTML='⚠️ No content for this pod. <strong>Open the Training Dashboard first</strong> so it extracts the content, then return here. Or save a PPT link in the Content tab.';
+      return;
+    }
+  }
+
+  // Show loading
+  btn.disabled=true;
+  btn.textContent='⏳ Generating...';
+  statusEl.style.color='#6366F1';
+  statusEl.textContent='🤖 AI is reading the pod content and writing questions... (10–20 seconds)';
+
+  try{
+    var resp=await fetch('/api/generate-questions',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({content:content,numQuestions:numQ,podName:pod,isWATI:isWATI})
+    });
+
+    var data=await resp.json();
+
+    if(!resp.ok||data.error){
+      throw new Error(data.error||'API error');
+    }
+
+    // Render generated questions into the editor
+    var container=document.getElementById('tf-questions-container');
+    container.innerHTML='';
+    data.questions.forEach(function(q,i){
+      appendQuestionCard({
+        question:q.question,
+        options:q.options,
+        correct:q.correct,
+        explanation:q.explanation||''
+      },container);
+    });
+
+    statusEl.style.color='#10B981';
+    statusEl.textContent='✅ '+data.count+' questions generated! Review and edit below, then save.';
+    btn.textContent='✨ Re-generate';
+    // Auto-fill test name if empty
+    var nameInput=document.getElementById('tf-name');
+    if(nameInput&&!nameInput.value){
+      nameInput.value=pod+' — '+(new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}));
+    }
+  }catch(err){
+    statusEl.style.color='#EF4444';
+    statusEl.textContent='❌ Error: '+err.message+'. Check your API key in Settings.';
+    btn.textContent='✨ Generate Questions';
+  }finally{
+    btn.disabled=false;
+  }
+}
+
+/* Render one question card (shared by AI gen + manual add) */
+function appendQuestionCard(q, container){
+  var idx=container.children.length;
+  var div=document.createElement('div');
+  div.className='q-card';
+  div.style.cssText='background:#F8FAFC;border:1px solid #E5E7EB;border-radius:10px;padding:16px;margin-bottom:12px;position:relative;';
+  div.innerHTML=
+    '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px;">'+
+      '<div style="font-size:12px;font-weight:700;color:#6366F1;">Q'+(idx+1)+'</div>'+
+      '<button onclick="this.closest(\'.q-card\').remove();renumberQCards();" style="background:none;border:none;color:#EF4444;cursor:pointer;font-size:16px;line-height:1;" title="Remove">✕</button>'+
+    '</div>'+
+    '<textarea class="qf-question" placeholder="Question text…" style="width:100%;border:2px solid #E5E7EB;border-radius:8px;padding:10px;font-size:13px;font-family:inherit;resize:vertical;min-height:56px;outline:none;margin-bottom:10px;">'+esc(q.question||'')+'</textarea>'+
+    ['A','B','C','D'].map(function(letter,oi){
+      var optText=q.options&&q.options[oi]?(q.options[oi].replace(/^[ABCD]\.\s*/,'')):'' ;
+      return '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">'+
+        '<span style="min-width:22px;font-weight:700;font-size:12px;color:#6B7280;">'+letter+'</span>'+
+        '<input class="qf-opt" data-letter="'+letter+'" type="text" value="'+esc(optText)+'" placeholder="Option '+letter+'" style="flex:1;border:2px solid #E5E7EB;border-radius:7px;padding:8px 10px;font-size:13px;font-family:inherit;outline:none;" />'+
+      '</div>';
+    }).join('')+
+    '<div style="display:flex;align-items:center;gap:10px;margin-top:10px;">'+
+      '<label style="font-size:12px;font-weight:700;color:#374151;">Correct Answer:</label>'+
+      '<select class="qf-correct" style="padding:6px 12px;border:2px solid #10B981;border-radius:7px;font-size:13px;font-weight:700;color:#065F46;background:#ECFDF5;outline:none;">'+
+        ['A','B','C','D'].map(function(l){return '<option value="'+l+'"'+(q.correct===l?' selected':'')+'>'+l+'</option>';}).join('')+
+      '</select>'+
+      '<input class="qf-explanation" type="text" value="'+esc(q.explanation||'')+'" placeholder="Explanation (optional)" style="flex:1;border:2px solid #E5E7EB;border-radius:7px;padding:7px 10px;font-size:12px;font-family:inherit;outline:none;" />'+
+    '</div>'+
+    '<div style="margin-top:8px;">'+
+      '<input class="qf-image-url" type="text" value="'+esc(q.image_url||'')+'" placeholder="🖼 Image URL (optional) — paste a direct image link to show with this question" style="width:100%;border:2px solid #E5E7EB;border-radius:7px;padding:7px 10px;font-size:12px;font-family:inherit;outline:none;color:#374151;" />'+
+    '</div>';
+  container.appendChild(div);
+}
+
+function renumberQCards(){
+  document.querySelectorAll('#tf-questions-container .q-card').forEach(function(card,i){
+    var label=card.querySelector('.q-card > div:first-child > div');
+    if(label) label.textContent='Q'+(i+1);
+  });
+}
+
+function generateFromPool(){
+  var numQ=parseInt(document.getElementById('tf-numq').value,10)||10;
+  var pool=ls(LS_POOL)||[];
+  var msg=document.getElementById('gen-pool-msg');
+  if(!pool.length){msg.textContent='Question pool is empty — add questions in the Content tab first.';return;}
+  // shuffle pool
+  var shuffled=pool.slice();
+  for(var i=shuffled.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var tmp=shuffled[i];shuffled[i]=shuffled[j];shuffled[j]=tmp;}
+  _tfQuestions=shuffled.slice(0,numQ).map(function(q){
+    return {question:q.question,type:'mcq',options:q.options||['','','',''],answer:q.correct||'A',marks:Math.round((parseInt(document.getElementById('tf-total').value,10)||30)/numQ)};
+  });
+  msg.textContent='Loaded '+_tfQuestions.length+' questions from pool.';
+  renderTfQuestions();
+}
+
+function addManualQuestion(){
+  var container=document.getElementById('tf-questions-container');
+  appendQuestionCard({question:'',options:['','','',''],correct:'A',explanation:''},container);
+}
+
+function removeTfQuestion(i){
+  collectTfQuestions();
+  _tfQuestions.splice(i,1);
+  renderTfQuestions();
+}
+
+function collectTfQuestions(){
+  // Collect from new card-based UI (appendQuestionCard)
+  var cards=document.querySelectorAll('#tf-questions-container .q-card');
+  _tfQuestions=[];
+  cards.forEach(function(card){
+    var qText=(card.querySelector('.qf-question')||{}).value||'';
+    var opts=Array.from(card.querySelectorAll('.qf-opt')).map(function(o){return o.value||'';});
+    var correct=(card.querySelector('.qf-correct')||{}).value||'A';
+    var expl=(card.querySelector('.qf-explanation')||{}).value||'';
+    var imageUrl=(card.querySelector('.qf-image-url')||{}).value||'';
+    _tfQuestions.push({question:qText,options:opts,correct:correct,explanation:expl,image_url:imageUrl,type:'mcq'});
+  });
+}
+
+function renderTfQuestions(){
+  var type=document.getElementById('tf-type').value;
+  var letters=['A','B','C','D'];
+  var html=_tfQuestions.map(function(q,i){
+    var optsHtml='';
+    if(type==='mcq'){
+      optsHtml='<div class="q-opts">'+q.options.map(function(opt,li){
+        return '<div><div class="q-opt-lbl">Option '+letters[li]+'</div><input type="text" id="tfq-opt-'+i+'-'+li+'" value="'+esc(opt||'')+'" /></div>';
+      }).join('')+'</div>'+
+      '<div class="q-ans-row">Correct: <select id="tfq-ans-'+i+'">'+
+        letters.map(function(l){return '<option value="'+l+'"'+(q.answer===l?' selected':'')+'>'+l+'</option>';}).join('')+
+      '</select></div>';
+    } else {
+      optsHtml='<div class="q-ans-row">Max Marks: <input type="number" id="tfq-marks-'+i+'" value="'+(q.marks||1)+'" min="1" style="width:60px;padding:5px 8px;border:2px solid #E5E7EB;border-radius:6px;font-size:12px;outline:none;" /></div>';
+    }
+    return '<div class="q-card">'+
+      '<div class="q-card-hdr"><div class="q-card-num">Q'+(i+1)+'</div><button class="btn btn-red btn-sm" onclick="removeTfQuestion('+i+')">✕</button></div>'+
+      '<textarea id="tfq-text-'+i+'" rows="2" placeholder="Type question here...">'+esc(q.question||'')+'</textarea>'+
+      optsHtml+
+    '</div>';
+  }).join('');
+  document.getElementById('tf-questions-container').innerHTML=html;
+}
+
+function editTest(id){
+  var lib=getLib();
+  var t=lib.find(function(x){return x.id===id;});
+  if(!t)return;
+  document.getElementById('tf-edit-id').value=id;
+  document.getElementById('test-form-heading').textContent='Edit Test Paper';
+  document.getElementById('tf-name').value=t.name;
+  document.getElementById('tf-total').value=t.totalMarks;
+  document.getElementById('tf-numq').value=t.numQuestions||t.questions.length;
+  document.getElementById('tf-pass-pct').value=t.passPct||50;
+  setTfType(t.type||'mcq');
+  calcMarksPerQ();
+  var container=document.getElementById('tf-questions-container');
+  container.innerHTML='';
+  (t.questions||[]).forEach(function(q){ appendQuestionCard(q,container); });
+  document.getElementById('test-create-form').style.display='block';
+  document.getElementById('test-form-heading').textContent='Edit: '+t.name;
+  document.getElementById('test-create-form').scrollIntoView({behavior:'smooth'});
+}
+
+function saveTest(setActive){
+  collectTfQuestions();
+  var name=(document.getElementById('tf-name').value||'').trim();
+  var type=document.getElementById('tf-type').value;
+  var total=parseInt(document.getElementById('tf-total').value,10)||30;
+  var numQ=parseInt(document.getElementById('tf-numq').value,10)||_tfQuestions.length;
+  var passPct=parseInt(document.getElementById('tf-pass-pct').value,10)||50;
+  var editId=document.getElementById('tf-edit-id').value;
+  if(!name){showToast('Please enter a test name.','error');return;}
+  if(!_tfQuestions.length){showToast('Please add at least one question.','error');return;}
+  var lib=getLib();
+  var id=editId||('tp_'+Date.now());
+  var status=setActive?'active':'draft';
+  if(setActive) lib.forEach(function(t){if(t.status==='active')t.status='draft';});
+  var existIdx=lib.findIndex(function(t){return t.id===id;});
+  var paper={id:id,name:name,type:type,totalMarks:total,numQuestions:_tfQuestions.length,passPct:passPct,questions:_tfQuestions,status:status,createdAt:(existIdx>=0?lib[existIdx].createdAt:new Date().toISOString())};
+  if(existIdx>=0)lib[existIdx]=paper; else lib.push(paper);
+  saveLib(lib);
+  if(setActive){
+    var cfg=ls(LS_CONFIG)||{};
+    cfg.test_name=name;cfg.num_questions=_tfQuestions.length;cfg.total_marks=total;
+    cfg.marks_per_q=_tfQuestions.length>0?Math.round(total/_tfQuestions.length):1;
+    cfg.pass_pct=passPct;cfg.questions=_tfQuestions;cfg.type=type;
+    lsSave(LS_CONFIG,cfg);
+  }
+  closeCreateForm();
+  renderTestLibrary();
+  renderActiveBanner();
+  logAdminAction((setActive?'Test activated: ':'Test saved as draft: ')+name);
+  showToast(setActive?'Test saved and set as active!':'Test saved as draft.','success');
+  setTimeout(function(){
+    var el=document.getElementById('test-library-container');
+    if(el) el.scrollIntoView({behavior:'smooth',block:'start'});
+  }, 200);
+}
+
+/* ================================================================
+   TRAINING LOCK
+   ================================================================ */
+function setLock(locked){
+  var state=locked?'locked':'unlocked';
+  localStorage.setItem(LS_LOCK,state);
+  var sheetUrl=localStorage.getItem(LS_SHEET);
+  if(sheetUrl)fetch(sheetUrl,{method:'POST',body:JSON.stringify({action:'setLock',value:state})}).catch(function(){});
+  updateLockUI(locked);
+  showToast(locked?'Training locked — team will see the test page.':'Training unlocked — team has full access.', locked?'info':'success');
+}
+
+function updateLockUI(locked){
+  var el=document.getElementById('lock-status-text');
+  if(!el)return;
+  if(locked){
+    el.className='lock-status locked';
+    el.textContent='● Training is LOCKED — team cannot access Reading Mode';
+  } else {
+    el.className='lock-status unlocked';
+    el.textContent='● Training is UNLOCKED — team has full access';
+  }
+}
+
+function initLockUI(){
+  var state=localStorage.getItem(LS_LOCK);
+  updateLockUI(state==='locked');
+}
+
+/* window.checkTrainingLock — for dashboard.html integration */
+window.checkTrainingLock=function(cb){
+  var state=localStorage.getItem(LS_LOCK);
+  cb(state==='locked');
+};
+
+/* ================================================================
+   PERFORMANCE TAB
+   ================================================================ */
+function loadTestConfig(){
+  try{
+    var cfg=ls(LS_CONFIG)||{};
+    var el=document.getElementById('perf-pass-pct');
+    if(el&&cfg.pass_pct!==undefined)el.value=cfg.pass_pct;
+  }catch(e){}
+}
+
+function savePerfPassMark(){
+  var val=parseInt(document.getElementById('perf-pass-pct').value,10);
+  if(isNaN(val)||val<0||val>100){showToast('Enter a valid % (0–100).','error');return;}
+  var cfg=ls(LS_CONFIG)||{};
+  cfg.pass_pct=val;
+  lsSave(LS_CONFIG,cfg);
+  showToast('Passing mark saved: '+val+'%','success');
+  loadPerformanceData();
+}
+
+function getPassPct(){
+  try{var cfg=ls(LS_CONFIG)||{};return cfg.pass_pct!==undefined?Number(cfg.pass_pct):50;}catch(e){return 50;}
+}
+
+function loadPerformanceData(){
+  var filterVal=(document.getElementById('perf-test-filter')||{}).value||'all';
+  var container=document.getElementById('perf-table-container');
+
+  // Show loading state
+  if(container) container.innerHTML='<div class="empty">⏳ Loading results...</div>';
+
+  // Fetch from API (cross-device results)
+  fetch('/api/results')
+    .then(function(res){return res.json();})
+    .then(function(data){
+      var apiResults=Array.isArray(data.results)?data.results:[];
+      // Merge with any local results (same-device fallback)
+      var localResults=ls(LS_RESULTS)||[];
+      // Combine, deduplicate by timestamp+name
+      var seen={};
+      var merged=[];
+      apiResults.concat(localResults).forEach(function(r){
+        var key=(r.name||'')+'_'+(r.timestamp||r.date||'')+'_'+(r.test_name||'');
+        if(!seen[key]){seen[key]=true;merged.push(r);}
+      });
+      // Also save merged back locally
+      lsSave(LS_RESULTS, merged);
+      _perfRows=merged;
+      buildPerfFilterDropdown(merged,filterVal);
+      renderPerfTable(merged,filterVal);
+
+      if(data.note==='no_sheet'){
+        var banner=document.getElementById('perf-no-sheet-banner');
+        if(banner)banner.style.display='block';
+      }
+    })
+    .catch(function(){
+      // Fallback to local only
+      var results=ls(LS_RESULTS)||[];
+      _perfRows=results;
+      buildPerfFilterDropdown(results,filterVal);
+      renderPerfTable(results,filterVal);
+    });
+}
+
+function buildPerfFilterDropdown(results,current){
+  var seen={};var names=[];
+  results.forEach(function(r){if(r.test_name&&!seen[r.test_name]){seen[r.test_name]=true;names.push(r.test_name);}});
+  var sel=document.getElementById('perf-test-filter');
+  if(!sel)return;
+  sel.innerHTML='<option value="all">All Tests</option>'+names.map(function(n){return '<option value="'+esc(n)+'"'+(current===n?' selected':'')+'>'+esc(n)+'</option>';}).join('');
+}
+
+function renderPerfTable(allRows,filterTest){
+  var rows=filterTest&&filterTest!=='all'?allRows.filter(function(r){return r.test_name===filterTest;}):allRows;
+  var container=document.getElementById('perf-table-container');
+  var passPct=getPassPct();
+  if(!rows.length){
+    updateGradeCards([],passPct);
+    container.innerHTML='<div class="empty">No test results yet — share the quiz link with your team!</div>';
+    return;
+  }
+  var testNames=[];var seenTests={};
+  rows.forEach(function(r){if(r.test_name&&!seenTests[r.test_name]){seenTests[r.test_name]=true;testNames.push(r.test_name);}});
+  var members={};
+  rows.forEach(function(r){
+    var key=(r.name||'').trim();
+    if(!key)return;
+    if(!members[key])members[key]={name:r.name,dept:r.dept||r.department||'',designation:r.designation||'',shift:r.shift||'',tests:{}};
+    var pct=parseFloat(String(r.percentage||'').replace('%',''))||0;
+    if(!r.percentage&&r.score!==undefined&&r.total>0)pct=Math.round((r.score/r.total)*100);
+    var k=r.test_name||'—';
+    if(!members[key].tests[k]||new Date(r.timestamp)>new Date(members[key].tests[k].ts)){
+      members[key].tests[k]={score:r.score,total:r.total,pct:pct,pass:pct>=passPct,ts:r.timestamp};
+    }
+  });
+  var mList=Object.values(members);
+  updateGradeCards(mList,passPct);
+  var thead='<thead><tr><th>Name</th><th>Department</th><th>Designation</th>'+
+    testNames.map(function(t){return '<th>'+esc(t)+'</th>';}).join('')+
+    '<th>Avg</th><th>Pass</th><th>Fail</th></tr></thead>';
+  var tbody='<tbody>'+mList.map(function(m){
+    var passC=0;var failC=0;var sumPct=0;var cnt=0;
+    var cells=testNames.map(function(t){
+      var tr=m.tests[t];
+      if(!tr)return '<td><span class="score-none">—</span></td>';
+      sumPct+=tr.pct;cnt++;
+      var label=tr.score+'/'+tr.total+' ('+Math.round(tr.pct)+'%)';
+      if(tr.pass){passC++;return '<td><span class="score-pass">'+esc(label)+'</span></td>';}
+      failC++;return '<td><span class="score-fail">'+esc(label)+'</span></td>';
+    }).join('');
+    var avg=cnt>0?Math.round(sumPct/cnt)+'%':'—';
+    return '<tr>'+
+      '<td style="cursor:pointer;color:#6366F1;" onclick="showReportCard(\''+esc(m.name)+'\')">'+esc(m.name)+'</td>'+
+      '<td>'+esc(m.dept)+'</td><td>'+esc(m.designation)+'</td>'+
+      cells+
+      '<td style="font-weight:700;text-align:center;">'+avg+'</td>'+
+      '<td style="text-align:center;"><span class="badge badge-green">'+passC+'</span></td>'+
+      '<td style="text-align:center;"><span class="badge badge-red">'+failC+'</span></td>'+
+    '</tr>';
+  }).join('')+'</tbody>';
+  container.innerHTML='<table class="tbl">'+thead+tbody+'</table>';
+}
+
+function updateGradeCards(mList,passPct){
+  var c100=0;var c90=0;var c80=0;var cBelow=0;
+  mList.forEach(function(m){
+    var vals=Object.values(m.tests);
+    if(!vals.length)return;
+    var best=Math.max.apply(null,vals.map(function(t){return t.pct;}));
+    if(best>=100)c100++;
+    else if(best>=90)c90++;
+    else if(best>=80)c80++;
+    if(best<passPct)cBelow++;
+  });
+  var views=ls(LS_VIEWS)||[];
+  var setEl=function(id,v){var e=document.getElementById(id);if(e)e.textContent=v;};
+  setEl('ps-100',c100);setEl('ps-90',c90);setEl('ps-80',c80);setEl('ps-below',cBelow);setEl('ps-trained',views.length||mList.length);
+}
+
+function showReportCard(name){
+  if(!name)return;
+  var rows=_perfRows.filter(function(r){return(r.name||'').trim()===name;});
+  if(!rows.length)return;
+  var m=rows[0];
+  var passPct=getPassPct();
+  var html='<div style="background:#F8FAFC;border-radius:8px;padding:12px 16px;margin-bottom:18px;font-size:13px;">'+
+    '<strong style="font-size:14px;color:#111827;">'+esc(name)+'</strong><br>'+
+    '<span style="color:#6B7280;">Dept: '+esc(m.dept||m.department||'—')+' &nbsp;·&nbsp; Shift: '+esc(m.shift||'—')+' &nbsp;·&nbsp; Mobile: '+esc(m.mobile||'—')+'</span>'+
+  '</div>';
+  var byTest={};
+  rows.forEach(function(r){var k=r.test_name||'Unknown Test';if(!byTest[k]||new Date(r.timestamp)>new Date(byTest[k].timestamp))byTest[k]=r;});
+  var sumPct=0;var cnt=0;
+  Object.keys(byTest).forEach(function(testName){
+    var r=byTest[testName];
+    var pct=parseFloat(String(r.percentage||'').replace('%',''))||0;
+    if(!r.percentage&&r.score!==undefined&&r.total>0)pct=Math.round((r.score/r.total)*100);
+    var pass=pct>=passPct;
+    sumPct+=pct;cnt++;
+    html+='<div style="background:white;border-radius:10px;border:1px solid #E5E7EB;padding:14px 16px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;">'+
+      '<div><div style="font-weight:700;font-size:13px;color:#111827;">'+esc(testName)+'</div>'+
+      '<div style="font-size:11px;color:#9CA3AF;margin-top:2px;">'+(r.timestamp?new Date(r.timestamp).toLocaleDateString():'')+'</div></div>'+
+      '<div style="text-align:right;">'+
+        '<div style="font-size:18px;font-weight:800;color:'+(pass?'#10B981':'#EF4444')+';">'+r.score+'/'+r.total+'</div>'+
+        '<div style="font-size:12px;color:#6B7280;">'+Math.round(pct)+'% &nbsp;<span class="badge '+(pass?'badge-green':'badge-red')+'">'+(pass?'PASS':'FAIL')+'</span></div>'+
+      '</div></div>';
+  });
+  if(cnt>0)html+='<div style="text-align:right;font-size:14px;font-weight:800;color:#6366F1;margin-top:8px;">Average: '+Math.round(sumPct/cnt)+'%</div>';
+  document.getElementById('report-modal-title').textContent='📊 Report Card: '+name;
+  document.getElementById('report-modal-body').innerHTML=html;
+  document.getElementById('report-modal').classList.add('open');
+}
+
+document.getElementById('report-modal').addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');});
+
+function downloadPerfCSV(){
+  var rows=_perfRows;
+  if(!rows.length){showToast('No data to download.','error');return;}
+  var hdrs=['Name','Dept','Designation','Mobile','Shift','Score','Total','Percentage','Pass/Fail','Test Name','Timestamp'];
+  var csv=[hdrs.join(',')].concat(rows.map(function(r){
+    return [
+      '"'+(r.name||'').replace(/"/g,'""')+'"',
+      '"'+(r.dept||r.department||'').replace(/"/g,'""')+'"',
+      '"'+(r.designation||'').replace(/"/g,'""')+'"',
+      '"'+(r.mobile||'').replace(/"/g,'""')+'"',
+      '"'+(r.shift||'').replace(/"/g,'""')+'"',
+      r.score,r.total,
+      '"'+(r.percentage||'')+'"',
+      '"'+(r.pass_fail||'')+'"',
+      '"'+(r.test_name||'').replace(/"/g,'""')+'"',
+      '"'+(r.timestamp||'')+'"'
+    ].join(',');
+  }));
+  var blob=new Blob([csv.join('\n')],{type:'text/csv'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');
+  a.href=url;a.download='habuild-performance.csv';
+  document.body.appendChild(a);a.click();
+  document.body.removeChild(a);URL.revokeObjectURL(url);
+  showToast('CSV downloaded!','success');
+}
+
+/* External result storage (called by quiz.html) */
+window.habuildStoreResult=function(r){
+  if(!r||!r.name)return;
+  var all=ls(LS_RESULTS)||[];
+  r.timestamp=r.timestamp||new Date().toISOString();
+  all.push(r);
+  lsSave(LS_RESULTS,all);
+};
+
+/* ================================================================
+   GOOGLE SHEETS WIZARD
+   ================================================================ */
+function showSheetConnected(url){
+  var banner=document.getElementById('sheets-connected-banner');
+  var wizard=document.getElementById('sheets-wizard-wrap');
+  if(banner){banner.style.display='flex';}
+  if(wizard){wizard.style.display='none';}
+  var disp=document.getElementById('sheets-url-display');
+  if(disp)disp.textContent=url;
+  window.SHEET_CONFIG={url:url};
+}
+
+function disconnectSheet(){
+  localStorage.removeItem(LS_SHEET);
+  var banner=document.getElementById('sheets-connected-banner');
+  var wizard=document.getElementById('sheets-wizard-wrap');
+  if(banner)banner.style.display='none';
+  if(wizard)wizard.style.display='block';
+  openWS(5);
+}
+
+function toggleWS(n){
+  var body=document.getElementById('wsb-'+n);
+  if(!body)return;
+  var open=body.style.display!=='none';
+  if(open){body.style.display='none';var c=document.getElementById('wsc-'+n);if(c)c.classList.remove('open');}
+  else openWS(n);
+}
+
+function openWS(n){
+  for(var i=1;i<=5;i++){
+    var b=document.getElementById('wsb-'+i);var c=document.getElementById('wsc-'+i);
+    if(b)b.style.display='none';if(c)c.classList.remove('open');
+  }
+  var body=document.getElementById('wsb-'+n);
+  var chev=document.getElementById('wsc-'+n);
+  var num=document.getElementById('wsn-'+n);
+  if(body)body.style.display='block';
+  if(chev)chev.classList.add('open');
+  if(num&&!num.classList.contains('done'))num.classList.add('act');
+}
+
+function markWS(n){
+  var num=document.getElementById('wsn-'+n);
+  if(num){num.classList.remove('act');num.classList.add('done');num.textContent='✓';}
+  if(n<5)openWS(n+1);
+}
+
+function copyAppsScript(){
+  var code=document.getElementById('apps-script-code').value;
+  var btn=document.getElementById('copy-script-btn');
+  var msg=document.getElementById('copy-done-msg');
+  function done(){
+    if(btn){btn.textContent='✅ Copied!';setTimeout(function(){btn.innerHTML='📋 Copy Script';},3000);}
+    if(msg){msg.style.display='block';setTimeout(function(){msg.style.display='none';},4000);}
+    showToast('Script copied! Paste it in Apps Script.','success');
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(code).then(done).catch(function(){fallbackCopy(code,done);});}
+  else fallbackCopy(code,done);
+}
+
+function fallbackCopy(text,cb){
+  var ta=document.createElement('textarea');
+  ta.value=text;ta.style.cssText='position:fixed;left:-9999px;';
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');cb();}catch(e){showToast('Copy failed — select text manually.','error');}
+  document.body.removeChild(ta);
+}
+
+function saveSheetUrl(){
+  var input=document.getElementById('sheet-url-input');
+  var msg=document.getElementById('sheet-url-msg');
+  var url=input?input.value.trim():'';
+  if(!url){msg.style.color='#EF4444';msg.textContent='⚠️ Please paste the Web App URL first.';return;}
+  if(!url.startsWith('https://script.google.com/')){msg.style.color='#EF4444';msg.textContent='⚠️ URL should start with https://script.google.com/';return;}
+  localStorage.setItem(LS_SHEET,url);
+  window.SHEET_CONFIG={url:url};
+  msg.style.color='#10B981';msg.textContent='✅ Connected!';
+  showToast('Google Sheets connected!','success');
+  setTimeout(function(){showSheetConnected(url);},1200);
+}
+
+/* ================================================================
+   CONFIRM DIALOG
+   ================================================================ */
+function initConfirm(){
+  document.getElementById('confirm-cancel').addEventListener('click',closeConfirm);
+  document.getElementById('confirm-ok').addEventListener('click',function(){if(_confirmCb)_confirmCb();closeConfirm();});
+  document.getElementById('confirm-overlay').addEventListener('click',function(e){if(e.target===this)closeConfirm();});
+}
+
+function openConfirm(title,msg,cb){
+  document.getElementById('confirm-title').textContent=title;
+  document.getElementById('confirm-msg').textContent=msg;
+  _confirmCb=cb;
+  document.getElementById('confirm-overlay').classList.add('open');
+}
+
+function closeConfirm(){
+  _confirmCb=null;
+  document.getElementById('confirm-overlay').classList.remove('open');
+}
+</script>
+</body>
+</html>
